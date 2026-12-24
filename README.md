@@ -5,9 +5,15 @@ An Android app that teaches Python, Django and AI, one small idea at a time. I m
 It has 34 short lessons on AI basics, LLMs, RAG, agents, Python and Django. After the install, the lessons need no
 internet.
 
-| The trail | Look inside the AI | Exercises | Ask Pip |
-| --- | --- | --- | --- |
-| <img src="docs/screenshots/trail.png" width="200" alt="The trail map: three lessons done, and Pip waits at the next one, Attention"> | <img src="docs/screenshots/look-inside.png" width="200" alt="A 3D tower that shows attention: the query is compared with every key, and dog gets the highest score"> | <img src="docs/screenshots/exercise.png" width="200" alt="A fill the blank exercise with the right answer and a short reason"> | <img src="docs/screenshots/ask-pip.png" width="200" alt="Pip reads a question while its words go into a small neural network"> |
+<p align="center">
+  <img src="docs/screenshots/trail.png" width="24%" alt="The trail map: three lessons done, and Pip waits at the next one, Attention">
+  <img src="docs/screenshots/look-inside.png" width="24%" alt="A 3D tower that shows attention: the query is compared with every key, and dog gets the highest score">
+  <img src="docs/screenshots/exercise.png" width="24%" alt="A fill the blank exercise with the right answer and a short reason">
+  <img src="docs/screenshots/ask-pip.png" width="24%" alt="Pip reads a question while its words go into a small neural network">
+</p>
+
+From left to right: the trail map, a look inside attention, an exercise, and Pip reading a question. The progress in
+the pictures is sample data.
 
 ## What is inside
 
