@@ -61,7 +61,7 @@ function FloorView({ floor, below, level, at }: { floor: Floor; below?: Floor; l
                 <Block w={8} h={3 + bar * 34} d={8} />
               </span>
             ))}
-            {item.sub && level >= at - 1 && <span className="sub3d" style={{ top: -h - 31 }}>{item.sub}</span>}
+            {item.sub && level >= at - 1 && <span className="sub3d" style={{ top: -h - 31 - (item.bars ? Math.max(...item.bars) * 34 : 0) }}>{item.sub}</span>}
           </div>
         )
       })}
