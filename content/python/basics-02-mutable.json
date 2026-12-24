@@ -1,0 +1,171 @@
+{
+  "$schema": "../lesson.schema.json",
+  "id": "python-basics-02-mutable",
+  "path": "python",
+  "module": "Basics",
+  "order": 2,
+  "title": "Clay and stone",
+  "summary": "Mutable objects can change. Immutable ones cannot.",
+  "minutes": 4,
+  "analogy": {
+    "title": "A clay pot and a stone",
+    "text": "You can press soft clay into a new shape. It is still the same piece of clay. A carved stone is different. You cannot change its words. If you want new words, you must carve a new stone. Some Python objects are clay. Others are stone.",
+    "prop": "box"
+  },
+  "idea": {
+    "title": "Mutable means it can change",
+    "text": "A mutable object can change after it is made. Lists, dicts and sets are mutable. An immutable object can never change. Numbers, strings, booleans and tuples are immutable. When you \"change\" a string, Python really makes a new string and moves your name tag to it."
+  },
+  "visual": {
+    "kind": "change-it",
+    "prompt": "Pick a type. Tap the button to change it. Is it still the same object?",
+    "items": [
+      {
+        "id": "list",
+        "type": "list",
+        "name": "x",
+        "before": "[1, 2]",
+        "action": "x += [3]",
+        "after": "[1, 2, 3]",
+        "sameObject": true,
+        "say": "A list is clay. Python changed the same list."
+      },
+      {
+        "id": "str",
+        "type": "str",
+        "name": "x",
+        "before": "'hi'",
+        "action": "x += '!'",
+        "after": "'hi!'",
+        "sameObject": false,
+        "say": "A string is stone. Python made a new string and moved the tag `x`."
+      },
+      {
+        "id": "dict",
+        "type": "dict",
+        "name": "x",
+        "before": "{'age': 20}",
+        "action": "x['age'] = 21",
+        "after": "{'age': 21}",
+        "sameObject": true,
+        "say": "A dict is clay. The value inside changed, but it is the same dict."
+      },
+      {
+        "id": "tuple",
+        "type": "tuple",
+        "name": "x",
+        "before": "(1, 2)",
+        "action": "x += (3,)",
+        "after": "(1, 2, 3)",
+        "sameObject": false,
+        "say": "A tuple is stone. Python made a new, longer tuple. The old one never changed."
+      }
+    ]
+  },
+  "example": {
+    "title": "A string method gives you a new string",
+    "code": "name = \"ravi\"\nname.upper()\nprint(name)\n\nname = name.upper()\nprint(name)\n\nitems = [3, 1, 2]\nitems.sort()\nprint(items)",
+    "runnable": true,
+    "expectedOutput": "ravi\nRAVI\n[1, 2, 3]",
+    "note": "`upper()` cannot change the string, so you must save the new one. `sort()` changes the list itself."
+  },
+  "exercises": [
+    {
+      "id": "python-basics-02-ex1",
+      "type": "guess-output",
+      "question": "What does this print?",
+      "code": "city = \"delhi\"\ncity.upper()\nprint(city)",
+      "options": [
+        {
+          "text": "DELHI",
+          "correct": false,
+          "why": "`upper()` did make \"DELHI\", but nobody saved it. The name `city` is still on the old string."
+        },
+        {
+          "text": "delhi",
+          "correct": true,
+          "why": "Strings are immutable. `upper()` returns a new string, and this code does not save it."
+        },
+        {
+          "text": "None",
+          "correct": false,
+          "why": "We print `city`, not the result of a function. `city` still points to \"delhi\"."
+        }
+      ]
+    },
+    {
+      "id": "python-basics-02-ex2",
+      "type": "fill-blank",
+      "question": "Fill the blank so the output is `[1, 2, 3]`.",
+      "code": "nums = [3, 1, 2]\n___\nprint(nums)",
+      "options": [
+        {
+          "text": "nums = nums.sort()",
+          "correct": false,
+          "why": "`sort()` changes the list and returns `None`. So `nums` becomes `None`, and your list is lost."
+        },
+        {
+          "text": "sorted(nums)",
+          "correct": false,
+          "why": "`sorted()` returns a new sorted list, but this line does not save it. `nums` stays the same."
+        },
+        {
+          "text": "nums.sort()",
+          "correct": true,
+          "why": "A list is mutable. `sort()` changes this same list, so there is nothing to save."
+        }
+      ],
+      "expectedOutput": "[1, 2, 3]"
+    },
+    {
+      "id": "python-basics-02-ex3",
+      "type": "multiple-choice",
+      "question": "You need a dictionary key made of two values: a row and a seat. Which one works?",
+      "options": [
+        {
+          "text": "A tuple: `(4, 12)`",
+          "correct": true,
+          "why": "Dict keys must be hashable. A tuple of numbers is, because it can never change."
+        },
+        {
+          "text": "A list: `[4, 12]`",
+          "correct": false,
+          "why": "A list can change, so Python does not allow it as a key. You get a `TypeError`: unhashable type."
+        },
+        {
+          "text": "A set: `{4, 12}`",
+          "correct": false,
+          "why": "A set can change, so it is not allowed as a key. It also forgets which number is the row."
+        }
+      ]
+    }
+  ],
+  "atWork": {
+    "title": "The famous default list",
+    "text": "A function starts with `def add(item, basket=[])`. It looks fine. But Python makes this list only once, when the function is created. So the second customer finds the items of the first one. Teams write `basket=None` and make a new list inside the function. Interviewers love this question."
+  },
+  "interview": {
+    "question": "What is the difference between mutable and immutable objects in Python?",
+    "answer": "A mutable object, like a list, dict or set, can be changed after it is created. An immutable object, like a string, number or tuple, cannot, so any change creates a new object. This matters when two names share one object, because a change to a mutable object is seen through both names.",
+    "points": [
+      "Mutable can change after it is made",
+      "list, dict, set against str, int, tuple",
+      "Changing an immutable makes a new object"
+    ],
+    "followUps": [
+      {
+        "question": "Why can a list not be a dictionary key?",
+        "answer": "A key needs a hash that never changes. A list can change, so it has no hash. A tuple works, if everything inside it can be hashed too."
+      },
+      {
+        "question": "Can a tuple change?",
+        "answer": "The tuple itself cannot. But if it holds a list, that list can still change. The tuple keeps the same list, and the list has new items."
+      }
+    ]
+  },
+  "sources": [
+    "https://docs.python.org/3/reference/datamodel.html#objects-values-and-types",
+    "https://docs.python.org/3/glossary.html#term-hashable",
+    "https://docs.python.org/3/library/stdtypes.html#list.sort"
+  ]
+}

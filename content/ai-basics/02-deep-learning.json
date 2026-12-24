@@ -1,0 +1,172 @@
+{
+  "$schema": "../lesson.schema.json",
+  "id": "ai-basics-02-deep-learning",
+  "path": "ai-basics",
+  "module": "How machines learn",
+  "order": 2,
+  "title": "AI, ML and deep learning",
+  "summary": "Three words that people mix up.",
+  "minutes": 4,
+  "analogy": {
+    "title": "Vehicle, car, electric car",
+    "text": "Every electric car is a car. Every car is a vehicle. But not every vehicle is a car. A boat is a vehicle too. AI, machine learning and deep learning are like this. Each one sits inside the bigger one.",
+    "prop": "box"
+  },
+  "idea": {
+    "title": "One inside the other",
+    "text": "AI is the biggest idea: machines doing tasks that seem to need intelligence. Machine learning is one part of AI. It learns from data. Deep learning is one part of machine learning. It uses neural networks with more than one hidden layer. Hidden layers sit between the input and the output."
+  },
+  "visual": {
+    "kind": "sort-bins",
+    "prompt": "Drop each one in the smallest group that fits.",
+    "bins": [
+      {
+        "id": "ai",
+        "name": "AI, but not ML"
+      },
+      {
+        "id": "ml",
+        "name": "ML, not deep"
+      },
+      {
+        "id": "deep",
+        "name": "Deep learning"
+      }
+    ],
+    "items": [
+      {
+        "text": "A chess program where people wrote every rule",
+        "bin": "ai",
+        "why": "It plays a clever game, but it learned nothing from data. People wrote it all."
+      },
+      {
+        "text": "A straight line learned from house prices",
+        "bin": "ml",
+        "why": "It learned from data, so it is ML. A line has no hidden layers, so it is not deep."
+      },
+      {
+        "text": "A neural network with 50 hidden layers that finds faces",
+        "bin": "deep",
+        "why": "A neural network with more than one hidden layer is deep learning."
+      },
+      {
+        "text": "A game enemy that follows fixed if and else steps",
+        "bin": "ai",
+        "why": "Games call this AI. But the steps are written by hand, so it is not machine learning."
+      },
+      {
+        "text": "A decision tree learned from old loan data",
+        "bin": "ml",
+        "why": "It learned from examples, so it is ML. A tree is not a neural network."
+      },
+      {
+        "text": "A large language model that writes text",
+        "bin": "deep",
+        "why": "It is a very big neural network with many layers."
+      }
+    ]
+  },
+  "example": {
+    "title": "A tiny deep network",
+    "code": "def layer(inputs, weights):\n    pairs = zip(inputs, weights)\n    total = sum(i * w for i, w in pairs)\n    return max(0, total)\n\nhidden1 = layer([1, 2], [3, 1])\nhidden2 = layer([hidden1], [2])\noutput = layer([hidden2], [0.5])\n\nprint(hidden1, hidden2, output)",
+    "expectedOutput": "5 10 5.0",
+    "note": "Each layer multiplies, adds, and passes the result on. There are two hidden layers, so it is deep. We typed the weights here. Real networks learn them.",
+    "runnable": true
+  },
+  "exercises": [
+    {
+      "id": "ai-basics-02-deep-learning-ex1",
+      "type": "multiple-choice",
+      "question": "Which sentence is true?",
+      "options": [
+        {
+          "text": "All machine learning is deep learning",
+          "correct": false,
+          "why": "A learned line or a decision tree is machine learning too, and it has no hidden layers."
+        },
+        {
+          "text": "All deep learning is machine learning",
+          "correct": true,
+          "why": "Deep learning sits inside machine learning. Both learn from data."
+        },
+        {
+          "text": "AI and machine learning mean the same",
+          "correct": false,
+          "why": "Machine learning is one part of AI. A program with hand-written rules can be AI without learning."
+        }
+      ]
+    },
+    {
+      "id": "ai-basics-02-deep-learning-ex2",
+      "type": "guess-output",
+      "question": "One neuron multiplies and adds. What does it print?",
+      "code": "inputs = [2, 3]\nweights = [10, 1]\n\npairs = zip(inputs, weights)\nprint(sum(i * w for i, w in pairs))",
+      "options": [
+        {
+          "text": "16",
+          "correct": false,
+          "why": "That adds all four numbers. A neuron first multiplies each input by its weight, then adds."
+        },
+        {
+          "text": "[20, 3]",
+          "correct": false,
+          "why": "These are the two results before adding. `sum` turns them into one number."
+        },
+        {
+          "text": "23",
+          "correct": true,
+          "why": "2 * 10 is 20, and 3 * 1 is 3. Together that is 23."
+        }
+      ]
+    },
+    {
+      "id": "ai-basics-02-deep-learning-ex3",
+      "type": "multiple-choice",
+      "question": "You have a small table with 200 house prices. What is a good first try?",
+      "options": [
+        {
+          "text": "A simple model, like a line or a tree",
+          "correct": true,
+          "why": "Start simple. It is fast and easy to explain. You can compare bigger models with it later."
+        },
+        {
+          "text": "A very deep neural network",
+          "correct": false,
+          "why": "With only 200 rows, a big model can easily learn them by heart. Try something simple first."
+        },
+        {
+          "text": "Nothing, models cannot use tables",
+          "correct": false,
+          "why": "Tables are very common in machine learning. Lines and trees work well with them."
+        }
+      ]
+    }
+  ],
+  "atWork": {
+    "title": "Not every problem needs a deep network",
+    "text": "For tables, like customers and sales, teams often start with a simple model or with decision trees. They train fast and are easier to explain. Deep learning shines with text, images and sound, where nobody can write down the useful details by hand. Saying this in an interview shows that you choose tools for a reason."
+  },
+  "interview": {
+    "question": "How are AI, machine learning and deep learning related?",
+    "answer": "AI is the widest idea, machine learning is a part of AI, and deep learning is a part of machine learning. Machine learning finds patterns in data instead of using only hand-written rules. Deep learning does this with neural networks that have more than one hidden layer.",
+    "points": [
+      "AI is the widest idea",
+      "ML learns from data",
+      "Deep learning: many hidden layers"
+    ],
+    "followUps": [
+      {
+        "question": "Where do LLMs fit in this picture?",
+        "answer": "An LLM is a deep learning model: a very large neural network, trained on a lot of text. So it is part of deep learning, of machine learning and of AI."
+      },
+      {
+        "question": "Why does a network need activation functions?",
+        "answer": "They make the network non-linear. Without them, many layers would act like one single layer, and the network could learn only straight-line relations."
+      }
+    ]
+  },
+  "sources": [
+    "https://cloud.google.com/discover/deep-learning-vs-machine-learning",
+    "https://developers.google.com/machine-learning/glossary/fundamentals"
+  ]
+}

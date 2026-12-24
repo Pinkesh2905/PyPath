@@ -1,0 +1,172 @@
+{
+  "$schema": "../lesson.schema.json",
+  "id": "ai-basics-03-training",
+  "path": "ai-basics",
+  "module": "How machines learn",
+  "order": 3,
+  "title": "Training, then using",
+  "summary": "How a model learns, one small step at a time.",
+  "minutes": 4,
+  "analogy": {
+    "title": "A cook and a new soup",
+    "text": "A cook tries a new soup. It is too salty, so the next one gets a little less salt. After many tries, the recipe is right. Then the cook makes it for guests and stops changing it. The tries are training. Cooking for guests is inference.",
+    "prop": "tool"
+  },
+  "idea": {
+    "title": "Two different jobs",
+    "text": "Training finds good numbers inside the model. These numbers are called weights. The model guesses, we measure the error, and the weights move a little to make the error smaller. This repeats many times. Inference means using the finished model on new data. The weights do not change then."
+  },
+  "visual": {
+    "kind": "train-line",
+    "prompt": "Train the line until it fits the dots. Then use it.",
+    "xName": "Hours studied",
+    "yName": "test marks",
+    "points": [
+      [
+        1,
+        12
+      ],
+      [
+        2,
+        19
+      ],
+      [
+        3,
+        31
+      ],
+      [
+        4,
+        42
+      ],
+      [
+        5,
+        49
+      ]
+    ],
+    "rate": 0.02,
+    "steps": 8,
+    "say": {
+      "start": "The model knows nothing yet. Its line is flat, so its guesses are very wrong.",
+      "training": "Each step moves the line a little, in the direction that makes the error smaller.",
+      "ready": "Training is done. Now move the slider. The model guesses for any number of hours. This is inference."
+    }
+  },
+  "example": {
+    "title": "Training in one loop",
+    "code": "data = [(1, 2), (2, 4), (3, 6)]\nw = 0\n\nfor step in range(4):\n    slope = sum(2 * x * (w * x - y) for x, y in data) / 3\n    w = w - 0.1 * slope\n    print(round(w, 2))\n\nprint(\"10 ->\", round(w * 10, 1))",
+    "expectedOutput": "1.87\n1.99\n2.0\n2.0\n10 -> 20.0",
+    "note": "Every y is 2 times x, and training moves `w` close to 2. The last line is inference: it uses `w` on a new number.",
+    "runnable": true
+  },
+  "exercises": [
+    {
+      "id": "ai-basics-03-training-ex1",
+      "type": "multiple-choice",
+      "question": "You send a photo to a finished model. It answers: cat. What is this called?",
+      "options": [
+        {
+          "text": "Training",
+          "correct": false,
+          "why": "In training the weights change. Here the model is finished and only answers."
+        },
+        {
+          "text": "Inference",
+          "correct": true,
+          "why": "The model uses what it already learned to make a prediction on new data."
+        },
+        {
+          "text": "Collecting data",
+          "correct": false,
+          "why": "Collecting data happens before training. Here the model gives an answer."
+        }
+      ]
+    },
+    {
+      "id": "ai-basics-03-training-ex2",
+      "type": "guess-output",
+      "question": "This is one training step. What is the new weight?",
+      "code": "w = 10\nslope = 4\nrate = 0.5\n\nw = w - rate * slope\nprint(w)",
+      "options": [
+        {
+          "text": "12.0",
+          "correct": false,
+          "why": "We go against the slope to make the error smaller. So we take away, not add."
+        },
+        {
+          "text": "6",
+          "correct": false,
+          "why": "That forgets the learning rate. It makes the step smaller: 0.5 * 4 is 2."
+        },
+        {
+          "text": "8.0",
+          "correct": true,
+          "why": "The step is 0.5 * 4 = 2, and 10 - 2 is 8. The learning rate sets the size of the step."
+        }
+      ]
+    },
+    {
+      "id": "ai-basics-03-training-ex3",
+      "type": "arrange-lines",
+      "question": "Arrange the training loop. It should learn that w is 4.",
+      "lines": [
+        {
+          "text": "w = 0",
+          "why": "Start with a first guess for `w`. The loop needs it."
+        },
+        {
+          "text": "for step in range(20):",
+          "why": "The loop comes before the two lines that repeat inside it."
+        },
+        {
+          "text": "    error = w * 3 - 12",
+          "why": "First measure the error. You need it to know how to move `w`."
+        },
+        {
+          "text": "    w = w - 0.05 * error * 3",
+          "why": "Move `w` after you know the error."
+        },
+        {
+          "text": "print(round(w))",
+          "why": "Print the answer when the training is over."
+        }
+      ],
+      "shuffled": [
+        2,
+        4,
+        1,
+        0,
+        3
+      ],
+      "expectedOutput": "4",
+      "success": "Yes: guess, measure the error, move a little, repeat. That is how training works."
+    }
+  ],
+  "atWork": {
+    "title": "Two very different bills",
+    "text": "Training is one big job: many machines, for hours or weeks. Inference is small, but it happens on every request, day after day. For a popular app, inference can cost more in the end. So most teams do not train a big model. They take a ready one, and work hard to make each call short and cheap."
+  },
+  "interview": {
+    "question": "What is the difference between training and inference?",
+    "answer": "Training is when the model learns: it makes guesses, measures the error, and changes its weights step by step. Inference is when we use the finished model to make predictions on new data. During inference the weights do not change.",
+    "points": [
+      "Training changes the weights",
+      "Inference uses the finished model",
+      "No weights change in inference"
+    ],
+    "followUps": [
+      {
+        "question": "What is the learning rate?",
+        "answer": "It says how big each step is when the weights change. Too big: the model jumps over the best point. Too small: training takes very long."
+      },
+      {
+        "question": "What is an epoch?",
+        "answer": "One epoch means that the model has seen all the training data once. Training usually takes several epochs. Too many can lead to overfitting."
+      }
+    ]
+  },
+  "sources": [
+    "https://developers.google.com/machine-learning/crash-course/linear-regression/gradient-descent",
+    "https://developers.google.com/machine-learning/glossary/fundamentals",
+    "https://cloud.google.com/discover/what-is-ai-inference"
+  ]
+}

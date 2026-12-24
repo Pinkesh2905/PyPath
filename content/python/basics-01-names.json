@@ -1,0 +1,219 @@
+{
+  "$schema": "../lesson.schema.json",
+  "id": "python-basics-01-names",
+  "path": "python",
+  "module": "Basics",
+  "order": 1,
+  "title": "Variables are name tags",
+  "summary": "Why changing `b` can also change `a`.",
+  "minutes": 4,
+  "analogy": {
+    "title": "One suitcase, two tags",
+    "text": "You and your sister share one suitcase. You tie two tags on it: one says \"mine\", one says \"hers\". There are two tags, but only one suitcase. If she puts shoes in it, you will find the shoes too. Python variables work like these tags.",
+    "prop": "box"
+  },
+  "idea": {
+    "title": "A variable is a tag, not a box",
+    "text": "A variable does not hold a value inside it. It is a name tied to an object. When you write `b = a`, Python does not copy anything. It ties a second name to the same object. Writing `b = something_new` moves only the tag `b`. The name `a` stays where it was."
+  },
+  "visual": {
+    "kind": "memory-steps",
+    "prompt": "Slide through the lines. Watch where each tag goes.",
+    "steps": [
+      {
+        "code": "a = [1, 2]",
+        "names": {
+          "a": "first"
+        },
+        "objects": [
+          {
+            "id": "first",
+            "type": "list",
+            "value": "[1, 2]"
+          }
+        ],
+        "say": "Python makes one list. The tag `a` is tied to it."
+      },
+      {
+        "code": "b = a",
+        "names": {
+          "a": "first",
+          "b": "first"
+        },
+        "objects": [
+          {
+            "id": "first",
+            "type": "list",
+            "value": "[1, 2]"
+          }
+        ],
+        "say": "No copy is made. Now two tags are on the same list."
+      },
+      {
+        "code": "b.append(3)",
+        "names": {
+          "a": "first",
+          "b": "first"
+        },
+        "objects": [
+          {
+            "id": "first",
+            "type": "list",
+            "value": "[1, 2, 3]"
+          }
+        ],
+        "say": "The list changed. Both `a` and `b` see the new 3."
+      },
+      {
+        "code": "b = [9]",
+        "names": {
+          "a": "first",
+          "b": "second"
+        },
+        "objects": [
+          {
+            "id": "first",
+            "type": "list",
+            "value": "[1, 2, 3]"
+          },
+          {
+            "id": "second",
+            "type": "list",
+            "value": "[9]"
+          }
+        ],
+        "say": "The `=` sign moved tag `b` to a new list. The tag `a` did not move."
+      }
+    ]
+  },
+  "example": {
+    "title": "Two names, one list",
+    "code": "cart = [\"milk\", \"bread\"]\nshared = cart\n\nshared.append(\"eggs\")\n\nprint(cart)\nprint(shared is cart)",
+    "runnable": true,
+    "expectedOutput": "['milk', 'bread', 'eggs']\nTrue",
+    "note": "We added eggs using `shared`, but `cart` shows them too. The word `is` asks: are these the same object?"
+  },
+  "exercises": [
+    {
+      "id": "python-basics-01-ex1",
+      "type": "guess-output",
+      "question": "What does this print?",
+      "code": "a = [1, 2]\nb = a\nb.append(3)\nprint(a)",
+      "options": [
+        {
+          "text": "[1, 2]",
+          "correct": false,
+          "why": "This would be true if `b = a` made a copy. It does not. Both names are on one list, so `a` sees the 3 too."
+        },
+        {
+          "text": "[1, 2, 3]",
+          "correct": true,
+          "why": "`a` and `b` are two tags on one list. A change made through `b` is seen through `a`."
+        },
+        {
+          "text": "[3]",
+          "correct": false,
+          "why": "`append` adds to the end of the list. It does not remove the old items."
+        }
+      ]
+    },
+    {
+      "id": "python-basics-01-ex2",
+      "type": "fix-bug",
+      "question": "`backup` should keep the old list. Tap the broken line, then pick a fix.",
+      "code": "scores = [10, 20]\nbackup = scores\nscores.append(30)\nprint(backup)",
+      "brokenLine": 2,
+      "hint": "This line is fine. Look for the line where `backup` should become a separate list, but does not.",
+      "options": [
+        {
+          "text": "backup = (scores)",
+          "correct": false,
+          "why": "Round brackets alone do nothing here. `backup` is still a second tag on the same list."
+        },
+        {
+          "text": "backup == scores",
+          "correct": false,
+          "why": "Two equal signs compare values. They do not create a variable, so `backup` would not exist."
+        },
+        {
+          "text": "backup = scores.copy()",
+          "correct": true,
+          "why": "`copy()` makes a new list. Now adding to `scores` does not touch `backup`."
+        }
+      ],
+      "expectedOutput": "[10, 20]"
+    },
+    {
+      "id": "python-basics-01-ex3",
+      "type": "arrange-lines",
+      "question": "Arrange the lines so the output is `[5]` and then `[5, 6]`.",
+      "lines": [
+        {
+          "text": "x = [5]",
+          "why": "`x = [5]` must come first. The other lines need a list to work with."
+        },
+        {
+          "text": "y = x",
+          "why": "`y = x` comes before the append. It ties the tag `y` to the list before we use `y`."
+        },
+        {
+          "text": "print(x)",
+          "why": "Print `x` before the append, because the first output is still `[5]`."
+        },
+        {
+          "text": "y.append(6)",
+          "why": "The append comes after the first print. It turns the one shared list into `[5, 6]`."
+        },
+        {
+          "text": "print(x)",
+          "why": "Print `x` last. It shows `[5, 6]`, even though we changed the list through `y`."
+        }
+      ],
+      "shuffled": [
+        3,
+        0,
+        2,
+        1,
+        4
+      ],
+      "alsoCorrect": [
+        [
+          0,
+          2,
+          1,
+          3,
+          4
+        ]
+      ],
+      "expectedOutput": "[5]\n[5, 6]",
+      "success": "Yes. We changed the list through `y`, and `x` shows the change. It is one list with two tags."
+    }
+  ],
+  "atWork": {
+    "title": "A bug that hides for weeks",
+    "text": "A function gets a list and sorts it for a report. Suddenly another page shows the products in a new order. Nobody changed that page! The function sorted the only list that exists. So teams often write `sorted(items)`, which makes a new list, and not `items.sort()`, which changes the one that everybody shares."
+  },
+  "interview": {
+    "question": "What happens in Python when you write `b = a`?",
+    "answer": "Python does not copy the object. It makes `b` another name for the same object that `a` points to. So if the object is a list and I change it through `b`, I will see that change through `a` too.",
+    "points": [
+      "No copy is made",
+      "Two names, one object",
+      "A change is seen through both names"
+    ],
+    "followUps": [
+      {
+        "question": "How do you make a real copy of a list?",
+        "answer": "I use `a.copy()` or `list(a)`. This is a shallow copy: the outer list is new, but the objects inside are shared. For a full copy I use `copy.deepcopy`."
+      },
+      {
+        "question": "Does a function get a copy of its arguments?",
+        "answer": "No. The parameter is a new name for the same object. If the function changes a list, the caller sees it. If it gives the name a new value, the caller does not."
+      }
+    ]
+  },
+  "sources": [
+    "https://docs.python.org/3/faq/programming.html#why-did-changing-list-y-also-change-list-x",
+    "https://docs.python.org/3/reference/executionmodel.html#naming-and-binding"
+  ]
+}

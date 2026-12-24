@@ -1,0 +1,73 @@
+[
+  {
+    "id": "ticket-sorter",
+    "path": "llms",
+    "title": "Ticket sorter with an eval",
+    "what": "A small Django API. You send a customer message. An LLM returns a label and a short reason as JSON.",
+    "shows": "You can call a model safely, check its output, and prove that it works with numbers.",
+    "tools": "Django, Pydantic, one LLM API (your Nemotron or Gemini key works)",
+    "steps": [
+      { "id": "key", "text": "Put your API key in a `.env` file. Add `.env` to `.gitignore` before the first commit." },
+      { "id": "examples", "text": "Write 30 real-looking messages by hand, with the right label for each one. This is your eval set." },
+      { "id": "first-call", "text": "Call the model from one plain Python function. Give it a timeout and a maximum length." },
+      { "id": "schema", "text": "Make a Pydantic class for the answer. Check every answer. Try again two times, then stop." },
+      { "id": "eval", "text": "Write a script that runs all 30 messages and prints the score and every wrong one." },
+      { "id": "improve", "text": "Change the prompt three times. Write the score of each version in the README." },
+      { "id": "api", "text": "Put it behind a Django view. Save each call: input, output, time and tokens." }
+    ],
+    "tell": "I built a ticket sorter. My first prompt got a low score on my 30 examples, so I read the mistakes and changed the prompt. Say your own two numbers here. Then tell what went wrong most often, and how you found it."
+  },
+  {
+    "id": "ask-my-docs",
+    "path": "rag",
+    "title": "Ask my documents",
+    "what": "Upload some files, ask a question, and get an answer with the source under it. Built with Django and PostgreSQL.",
+    "shows": "You understand every part of RAG, because you built it without a big framework.",
+    "tools": "Django, PostgreSQL with pgvector, an embedding model, an LLM API",
+    "steps": [
+      { "id": "files", "text": "Choose 10 to 20 documents that you know well, like the manual of a tool you use." },
+      { "id": "chunks", "text": "Write your own chunk function with overlap. Test it with pytest." },
+      { "id": "index-files", "text": "Embed the chunks and save them in a Django model with a vector field." },
+      { "id": "search", "text": "Write 20 questions with the right document for each. Measure how often it is in the top 5." },
+      { "id": "answer", "text": "Build the prompt with the found chunks. Allow: I don't know. Show the source under each answer." },
+      { "id": "hybrid", "text": "Add keyword search and join both lists with rank fusion. Measure again. Keep it only if it helps." },
+      { "id": "readme", "text": "Write a README with a picture of the system, your numbers, and two things that did not work." }
+    ],
+    "tell": "I built a RAG app on Django and pgvector, without a framework, to understand each step. I measured the search alone, with 20 questions. Say your number before and after one change. Then explain one idea that did not help. Interviewers like honest results."
+  },
+  {
+    "id": "shop-agent",
+    "path": "agents",
+    "title": "Shop helper with guardrails",
+    "what": "An agent for a small shop. It finds orders, answers questions, and can ask for a refund. A person must approve it.",
+    "shows": "You can give a model tools and still keep control. Many people forget the control part.",
+    "tools": "Python, one LLM API with tool calling, SQLite, pytest",
+    "steps": [
+      { "id": "data", "text": "Make a small SQLite shop with 5 customers and 20 orders." },
+      { "id": "read-tools", "text": "Write two tools that only read: find an order, and search the help pages." },
+      { "id": "loop", "text": "Write the agent loop yourself. Stop after 6 steps. Log each step." },
+      { "id": "guard", "text": "Add a guard: a customer can see only their own orders. The customer id comes from the login." },
+      { "id": "approve", "text": "Add a refund tool that waits for a yes from a person." },
+      { "id": "attack", "text": "Hide a bad order in a help page and attack your own agent. Turn each attack into a test." },
+      { "id": "mcp", "text": "Extra: offer the two read tools through a small MCP server with the official Python SDK." }
+    ],
+    "tell": "I built a shop agent with my own loop and a guard in code. Then I attacked it with prompt injection. Tell which attack worked first, and what you changed. End with the rule: the model may ask, but my code decides."
+  },
+  {
+    "id": "spam-filter",
+    "path": "ai-basics",
+    "title": "Spam filter, no LLM",
+    "what": "A classic machine learning model that finds spam messages. It is small, free and very fast.",
+    "shows": "You know the basics under the big models, and you know when an LLM is not needed.",
+    "tools": "Python, scikit-learn, pandas, a public spam data set",
+    "steps": [
+      { "id": "look", "text": "Download a public spam data set. Read 50 messages yourself. Count how many are spam." },
+      { "id": "split", "text": "Split the data into training and test data. Do not look at the test data." },
+      { "id": "baseline", "text": "First measure the lazy model that always says: not spam. This is the number to beat." },
+      { "id": "train", "text": "Train a simple model, like logistic regression on word counts." },
+      { "id": "measure", "text": "Calculate precision and recall. Read 10 wrong answers and write down why they are wrong." },
+      { "id": "compare", "text": "Let an LLM label 50 messages. Compare quality, time and price with your small model." }
+    ],
+    "tell": "I built a spam filter with a simple model and compared it with an LLM. Say both numbers: quality and cost for each message. Then explain which one you would use, and why. This shows that you choose tools with a reason."
+  }
+]

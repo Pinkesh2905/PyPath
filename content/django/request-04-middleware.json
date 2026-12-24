@@ -1,0 +1,180 @@
+{
+  "$schema": "../lesson.schema.json",
+  "id": "django-request-04-middleware",
+  "path": "django",
+  "module": "Request flow",
+  "order": 4,
+  "title": "Middleware is an onion",
+  "summary": "Code that wraps around every view.",
+  "minutes": 4,
+  "analogy": {
+    "title": "Doors in an office",
+    "text": "To reach your desk, you pass the front gate, then the door of your floor. When you leave, you pass the floor door first, then the front gate. If the guard at the gate stops you, you never reach your desk. Middleware is like these doors around your view.",
+    "prop": "key"
+  },
+  "idea": {
+    "title": "In from the top, out from the bottom",
+    "text": "Middleware is code that runs around every view. On the way in, it runs from top to bottom of the `MIDDLEWARE` list. On the way out, it runs from bottom to top. A middleware can also stop a request early by returning its own response. Then the view never runs."
+  },
+  "visual": {
+    "kind": "journey",
+    "prompt": "Go through the layers to the view, and back out again.",
+    "button": "Go to next layer",
+    "stops": [
+      {
+        "name": "Security",
+        "carries": "request in",
+        "depth": 0,
+        "say": "The top of the list runs first. If you turn it on, this layer moves people from http to https."
+      },
+      {
+        "name": "Sessions",
+        "carries": "request in",
+        "depth": 1,
+        "say": "This layer adds `request.session`. It remembers a visitor from page to page."
+      },
+      {
+        "name": "Authentication",
+        "carries": "request in",
+        "depth": 2,
+        "say": "This layer adds `request.user`. It needs the session, so it must come after it."
+      },
+      {
+        "name": "Your view",
+        "carries": "response made",
+        "depth": 3,
+        "say": "The middle of the onion. The view can use `request.user`, and it returns a response."
+      },
+      {
+        "name": "Authentication",
+        "carries": "response out",
+        "depth": 2,
+        "say": "Now we go out in reverse order. This layer has nothing to do on the way out."
+      },
+      {
+        "name": "Sessions",
+        "carries": "response out",
+        "depth": 1,
+        "say": "If the session changed, this layer saves it now."
+      },
+      {
+        "name": "Security",
+        "carries": "response out",
+        "depth": 0,
+        "say": "The first layer is now the last one. It adds safety headers to the response."
+      }
+    ]
+  },
+  "example": {
+    "title": "A tiny middleware",
+    "code": "def timer(get_response):\n    def middleware(request):\n        print(\"timer: in\")\n        response = get_response(request)\n        print(\"timer: out\")\n        return response\n    return middleware\n\ndef home(request):\n    print(\"view\")\n    return HttpResponse(\"Hi\")\n\nMIDDLEWARE = [\"mysite.timer\"]\nurlpatterns = [path(\"\", home)]",
+    "runnable": false,
+    "request": "/",
+    "expectedOutput": "timer: in\nview\ntimer: out\n200 Hi",
+    "note": "`get_response` calls the next layer, and in the end your view. Code above it runs on the way in. Code below it runs on the way out."
+  },
+  "exercises": [
+    {
+      "id": "django-request-04-middleware-ex1",
+      "type": "multiple-choice",
+      "question": "The `MIDDLEWARE` list has A first, then B. Who sees the response first, on the way out?",
+      "options": [
+        {
+          "text": "A, because it is first in the list",
+          "correct": false,
+          "why": "A is first on the way in. On the way out the order is reversed, so A is last."
+        },
+        {
+          "text": "B, because it is closer to the view",
+          "correct": true,
+          "why": "The response starts at the view and goes outwards. It meets B first, then A."
+        },
+        {
+          "text": "Both at the same time",
+          "correct": false,
+          "why": "Each layer waits for the layer inside it. They never run at the same moment."
+        }
+      ]
+    },
+    {
+      "id": "django-request-04-middleware-ex2",
+      "type": "fix-bug",
+      "question": "The pay page should say Closed today, but it still opens. Tap the broken line, then pick a fix.",
+      "code": "def closed(get_response):\n    def middleware(request):\n        if request.path == \"/pay/\":\n            HttpResponse(\"Closed today\")\n        return get_response(request)\n    return middleware\n\ndef pay(request):\n    return HttpResponse(\"Pay here\")\n\nMIDDLEWARE = [\"mysite.closed\"]\nurlpatterns = [path(\"pay/\", pay)]",
+      "request": "/pay/",
+      "brokenLine": 4,
+      "hint": "This line is fine. Find the line that makes the Closed today response. Does anyone receive it?",
+      "options": [
+        {
+          "text": "            print(\"Closed today\")",
+          "correct": false,
+          "why": "This only writes in the terminal. The request still goes on to the view."
+        },
+        {
+          "text": "            return HttpResponse(\"Closed today\")",
+          "correct": true,
+          "why": "Now the middleware answers by itself. `get_response` is not called, so the view never runs."
+        },
+        {
+          "text": "            return get_response(request)",
+          "correct": false,
+          "why": "This sends the request to the view, so the user still sees the pay page."
+        }
+      ],
+      "expectedOutput": "200 Closed today"
+    },
+    {
+      "id": "django-request-04-middleware-ex3",
+      "type": "fill-blank",
+      "question": "Fill the blank to pass the request to the next layer.",
+      "code": "def stamp(get_response):\n    def middleware(request):\n        response = ___\n        response.headers[\"X-Stamp\"] = \"yes\"\n        return response\n    return middleware\n\ndef home(request):\n    return HttpResponse(\"Hi\")\n\nMIDDLEWARE = [\"mysite.stamp\"]\nurlpatterns = [path(\"\", home)]",
+      "request": "/",
+      "options": [
+        {
+          "text": "get_response",
+          "correct": false,
+          "why": "This is the function itself. Without `(request)` you never call it, so there is no response."
+        },
+        {
+          "text": "get_response(request)",
+          "correct": true,
+          "why": "This calls the next layer and waits for its response. Then you can add your header."
+        },
+        {
+          "text": "request",
+          "correct": false,
+          "why": "This is what came in, not the answer. The view would never run."
+        }
+      ],
+      "expectedOutput": "200 Hi"
+    }
+  ],
+  "atWork": {
+    "title": "Order matters",
+    "text": "`AuthenticationMiddleware` sets `request.user`. It needs the session, so `SessionMiddleware` must stand above it. A team once put their own middleware too high and asked for `request.user`: error, it was not there yet. When you add a middleware, ask two questions. What do I need from above? And who needs me below?"
+  },
+  "interview": {
+    "question": "What is middleware in Django?",
+    "answer": "Middleware is code that wraps every request and response, like the layers of an onion. On the way in it runs from top to bottom of the `MIDDLEWARE` list, and on the way out it runs in reverse. I would use it for work that every page needs, like logging, security or finding the logged-in user.",
+    "points": [
+      "Code around every request",
+      "In: top down. Out: bottom up",
+      "Good for work every page needs"
+    ],
+    "followUps": [
+      {
+        "question": "When would you not use middleware?",
+        "answer": "When only a few views need it. Middleware runs for every request, so it makes all pages slower. For a few views I use a decorator or a mixin."
+      },
+      {
+        "question": "Can middleware stop a request?",
+        "answer": "Yes. If it returns a response and does not call `get_response`, the view never runs. This is useful for a maintenance page or for blocking an address."
+      }
+    ]
+  },
+  "sources": [
+    "https://docs.djangoproject.com/en/stable/topics/http/middleware/#middleware-order-and-layering",
+    "https://docs.djangoproject.com/en/stable/topics/http/middleware/#writing-your-own-middleware",
+    "https://docs.djangoproject.com/en/stable/ref/middleware/"
+  ]
+}

@@ -1,0 +1,176 @@
+{
+  "$schema": "../lesson.schema.json",
+  "id": "rag-01-pipeline",
+  "path": "rag",
+  "module": "Build a RAG system",
+  "order": 1,
+  "title": "Search first, then answer",
+  "summary": "Follow one question through a RAG system, and build a tiny one in Python.",
+  "minutes": 5,
+  "analogy": {
+    "title": "A good librarian",
+    "text": "You ask a librarian a hard question. They do not answer from memory. They walk to the shelf, bring three pages, and read them. Then they say: \"It is here, on page 4.\" You can trust this, because you can look at the page yourself. RAG works like this librarian.",
+    "prop": "book"
+  },
+  "idea": {
+    "title": "Find, add, answer",
+    "text": "RAG means retrieval-augmented generation. First, the app searches your documents for parts that fit the question. Then it puts these parts into the prompt. Then the model answers from them. The model itself does not change. So you can update a document at any time, and show the user where the answer came from."
+  },
+  "visual": {
+    "kind": "journey",
+    "prompt": "Follow one question through the system. What travels at each stop?",
+    "button": "Next stop",
+    "note": "Simulated. A small example without a real model.",
+    "stops": [
+      {
+        "name": "Your app",
+        "carries": "How many holidays?",
+        "depth": 0,
+        "say": "A worker asks a question. The model alone cannot know the rules of this company."
+      },
+      {
+        "name": "Embedding model",
+        "carries": "[0.2, 0.9, ...]",
+        "depth": 1,
+        "say": "The question becomes a vector: a list of numbers for its meaning."
+      },
+      {
+        "name": "Vector database",
+        "carries": "3 closest chunks",
+        "depth": 2,
+        "say": "The database finds the pieces of text that point in the same direction."
+      },
+      {
+        "name": "Prompt",
+        "carries": "chunks + question",
+        "depth": 1,
+        "say": "Your code puts the found text and the question together. It adds: use only this text."
+      },
+      {
+        "name": "LLM",
+        "carries": "25 days, page 4",
+        "depth": 2,
+        "say": "The model reads the text and writes the answer. It does not have to guess."
+      },
+      {
+        "name": "Back in your app",
+        "carries": "answer + source",
+        "depth": 0,
+        "say": "The user sees the answer and the page. One tap, and they can check it."
+      }
+    ]
+  },
+  "example": {
+    "title": "RAG in 13 lines",
+    "code": "docs = [\"Staff get 25 holidays a year.\",\n        \"The office opens at 8.\",\n        \"Lunch is free on Friday.\"]\n\ndef words(text):\n    return set(text.lower().strip(\".?\").split())\n\ndef retrieve(question):\n    score = lambda doc: len(words(doc) & words(question))\n    return max(docs, key=score)\n\nquestion = \"How many holidays do staff get?\"\nprint(\"Facts:\", retrieve(question))\nprint(\"Question:\", question)",
+    "runnable": true,
+    "expectedOutput": "Facts: Staff get 25 holidays a year.\nQuestion: How many holidays do staff get?",
+    "note": "This search counts shared words. Real systems search by meaning. The last two lines are the prompt that you would send to the model."
+  },
+  "exercises": [
+    {
+      "id": "rag-01-pipeline-ex1",
+      "type": "fill-blank",
+      "question": "We want the two best documents first. What is missing?",
+      "code": "scores = {\"holidays\": 3, \"office\": 0, \"lunch\": 1}\nbest = sorted(scores, key=scores.get, ___)\nprint(best[:2])",
+      "options": [
+        {
+          "text": "reverse=True",
+          "correct": true,
+          "why": "`sorted` goes from small to big. Reversed, the best score comes first."
+        },
+        {
+          "text": "reverse=False",
+          "correct": false,
+          "why": "This is the normal order: smallest first. You would get the worst document at the top."
+        },
+        {
+          "text": "reverse=0",
+          "correct": false,
+          "why": "0 means False here, so nothing is reversed."
+        }
+      ],
+      "expectedOutput": "['holidays', 'lunch']"
+    },
+    {
+      "id": "rag-01-pipeline-ex2",
+      "type": "arrange-lines",
+      "question": "Put the RAG steps in order.",
+      "lines": [
+        {
+          "text": "docs = [\"opens at 8\", \"free lunch\"]",
+          "why": "The documents must be there first."
+        },
+        {
+          "text": "found = [d for d in docs if \"opens\" in d]",
+          "why": "Retrieve: search the documents."
+        },
+        {
+          "text": "prompt = \"Use this: \" + found[0]",
+          "why": "Add: put the found text into the prompt."
+        },
+        {
+          "text": "print(prompt)",
+          "why": "Now the prompt is ready for the model."
+        }
+      ],
+      "shuffled": [
+        2,
+        0,
+        3,
+        1
+      ],
+      "expectedOutput": "Use this: opens at 8",
+      "success": "Yes. Search, add, then ask. This order is all of RAG."
+    },
+    {
+      "id": "rag-01-pipeline-ex3",
+      "type": "multiple-choice",
+      "question": "What is the best reason to use RAG?",
+      "options": [
+        {
+          "text": "The model can answer from your own, fresh documents",
+          "correct": true,
+          "why": "And you can show the source. That is why so many companies use it."
+        },
+        {
+          "text": "The model becomes smarter for ever",
+          "correct": false,
+          "why": "The model does not change. It only gets better text to read for this one question."
+        },
+        {
+          "text": "You need no prompt any more",
+          "correct": false,
+          "why": "You still need one. RAG puts the found text into the prompt."
+        }
+      ]
+    }
+  ],
+  "atWork": {
+    "title": "Two jobs, not one",
+    "text": "A RAG system has two parts that run at different times. Indexing runs before: it cuts the documents, embeds them and saves them. Answering runs when a user asks. In a Django project, indexing is a good background job, for example with Celery. When a file changes, only that file is indexed again."
+  },
+  "interview": {
+    "question": "What is RAG, and why would you use it?",
+    "answer": "RAG means that the app first searches a set of documents, puts the best parts into the prompt, and then the model answers from them. I would use it when answers must come from private or changing data. It also lets me show the source, and I can update a document without training the model.",
+    "points": [
+      "Retrieve, add to the prompt, generate",
+      "For private or changing data",
+      "The answer can show its source"
+    ],
+    "followUps": [
+      {
+        "question": "What are the two phases of a RAG system?",
+        "answer": "Indexing: cut the documents into chunks, embed them, and store them. Answering: embed the question, find the closest chunks, build the prompt, and call the model."
+      },
+      {
+        "question": "Does RAG stop hallucinations?",
+        "answer": "It makes them less common, but it does not stop them. The search can bring the wrong text, or the model can add something. So I still test and show sources."
+      }
+    ]
+  },
+  "sources": [
+    "https://arxiv.org/abs/2005.11401",
+    "https://learn.microsoft.com/en-us/azure/search/vector-search-how-to-chunk-documents"
+  ]
+}

@@ -1,0 +1,175 @@
+{
+  "$schema": "../lesson.schema.json",
+  "id": "agents-04-mcp",
+  "path": "agents",
+  "module": "Build an agent",
+  "order": 4,
+  "title": "MCP: one plug for all tools",
+  "summary": "Learn the open standard that connects AI apps to tools and data.",
+  "minutes": 5,
+  "analogy": {
+    "title": "One plug for everything",
+    "text": "Once, every phone had its own charger. You had a box full of cables. Then came USB-C: one plug for phones, laptops and cameras. MCP wants to be this plug for AI apps. Build one server for your tool, and many AI apps can use it.",
+    "prop": "key"
+  },
+  "idea": {
+    "title": "Host, client, server",
+    "text": "The Model Context Protocol (MCP) is an open standard. The host is the AI app, like a chat app or a code editor. For each server, the host makes one client. A server can offer three things: tools to run, resources to read, and prompts to reuse. The messages use JSON-RPC."
+  },
+  "visual": {
+    "kind": "sort-bins",
+    "prompt": "What would an MCP server call each of these?",
+    "bins": [
+      {
+        "id": "tool",
+        "name": "Tool"
+      },
+      {
+        "id": "resource",
+        "name": "Resource"
+      },
+      {
+        "id": "prompt",
+        "name": "Prompt"
+      }
+    ],
+    "items": [
+      {
+        "text": "Create an event in the calendar.",
+        "bin": "tool",
+        "why": "It does something. The model can ask for it, and it runs."
+      },
+      {
+        "text": "The text of a project file.",
+        "bin": "resource",
+        "why": "It is data to read. Nothing happens when you read it."
+      },
+      {
+        "text": "A ready text to start a code review.",
+        "bin": "prompt",
+        "why": "It is a template that people can reuse."
+      },
+      {
+        "text": "Run a search in the shop database.",
+        "bin": "tool",
+        "why": "A search is an action with arguments, so it is a tool."
+      },
+      {
+        "text": "A list of all tables in the database.",
+        "bin": "resource",
+        "why": "It gives the model background to read."
+      },
+      {
+        "text": "A template for a good bug report.",
+        "bin": "prompt",
+        "why": "Again a text to start with. You fill in the details."
+      }
+    ]
+  },
+  "example": {
+    "title": "The idea of a server",
+    "code": "def add(a, b):\n    return a + b\n\ntools = {\"add\": add}\n\ndef server(request):\n    if request[\"method\"] == \"tools/list\":\n        return list(tools)\n    p = request[\"params\"]\n    return tools[p[\"name\"]](**p[\"arguments\"])\n\nprint(server({\"method\": \"tools/list\"}))\nprint(server({\"method\": \"tools/call\", \"params\":\n              {\"name\": \"add\", \"arguments\": {\"a\": 2, \"b\": 3}}}))",
+    "runnable": true,
+    "expectedOutput": "['add']\n5",
+    "note": "First: what can you do? Then: please do it. Real MCP messages have more fields, and an SDK writes this part for you."
+  },
+  "exercises": [
+    {
+      "id": "agents-04-mcp-ex1",
+      "type": "fill-blank",
+      "question": "The app wants to know which tools exist. What is missing?",
+      "code": "tools = [\"add\", \"search\"]\nrequest = {\"method\": \"tools/list\"}\nif request[\"method\"] == ___:\n    print(tools)",
+      "options": [
+        {
+          "text": "\"tools/list\"",
+          "correct": true,
+          "why": "First the client asks for the list. Later it uses `tools/call` to run one."
+        },
+        {
+          "text": "\"tools/call\"",
+          "correct": false,
+          "why": "This runs one tool. Here the client only wants to see the list."
+        },
+        {
+          "text": "\"add\"",
+          "correct": false,
+          "why": "\"add\" is the name of a tool, not of a method."
+        }
+      ],
+      "expectedOutput": "['add', 'search']"
+    },
+    {
+      "id": "agents-04-mcp-ex2",
+      "type": "guess-output",
+      "question": "In JSON-RPC, the answer carries the same id as the question. What prints?",
+      "code": "request = {\"id\": 7, \"method\": \"tools/list\"}\nreply = {\"id\": request[\"id\"], \"result\": [\"add\"]}\nprint(reply[\"id\"], reply[\"result\"])",
+      "options": [
+        {
+          "text": "7 ['add']",
+          "correct": true,
+          "why": "The id is copied. So the client knows which answer belongs to which question."
+        },
+        {
+          "text": "tools/list ['add']",
+          "correct": false,
+          "why": "That is the method. The code copies the id."
+        },
+        {
+          "text": "7 add",
+          "correct": false,
+          "why": "The result is a list, so Python prints the brackets and quotes too."
+        }
+      ]
+    },
+    {
+      "id": "agents-04-mcp-ex3",
+      "type": "multiple-choice",
+      "question": "You find a free MCP server on the internet. What do you do before you connect it?",
+      "options": [
+        {
+          "text": "Check who made it, and give it as few rights as possible",
+          "correct": true,
+          "why": "Its tools run with your data, and its texts go into your model. Treat it like any program from a stranger."
+        },
+        {
+          "text": "Connect it. MCP is safe by itself.",
+          "correct": false,
+          "why": "MCP says how to talk. It does not promise that the other side is honest."
+        },
+        {
+          "text": "Give it your admin key, so it works",
+          "correct": false,
+          "why": "Then one bad tool can do everything that you can do."
+        }
+      ]
+    }
+  ],
+  "atWork": {
+    "title": "A young standard that moves fast",
+    "text": "MCP gets new versions often. In the version from July 2026, each request stands alone, and some older parts, like sampling, are marked as deprecated. So before you build a server, read the current docs and use the official SDK. In an interview, say what MCP is for, and add that you would check the newest version."
+  },
+  "interview": {
+    "question": "What is MCP, and why is it useful?",
+    "answer": "MCP, the Model Context Protocol, is an open standard for connecting AI apps to tools and data. The AI app is the host, and it has one client for each server. I write one server for my system, and any app that speaks MCP can use its tools, resources and prompts.",
+    "points": [
+      "An open standard for tools and data",
+      "Host, client, server",
+      "Tools, resources, prompts"
+    ],
+    "followUps": [
+      {
+        "question": "What is the difference between tool calling and MCP?",
+        "answer": "Tool calling is how a model asks for a function. MCP is how an app finds and runs tools that live in another program. They work together: tools from MCP are given to the model as normal tools."
+      },
+      {
+        "question": "How do a client and a server talk?",
+        "answer": "They send JSON-RPC messages. A server on the same computer can use standard input and output. A server far away uses HTTP."
+      }
+    ]
+  },
+  "sources": [
+    "https://modelcontextprotocol.io/docs/learn/architecture",
+    "https://modelcontextprotocol.io/docs/getting-started/intro",
+    "https://modelcontextprotocol.io/specification/versioning"
+  ]
+}

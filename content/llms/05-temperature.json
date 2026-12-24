@@ -1,0 +1,156 @@
+{
+  "$schema": "../lesson.schema.json",
+  "id": "llms-05-temperature",
+  "path": "llms",
+  "module": "How LLMs work",
+  "order": 5,
+  "title": "Temperature: safe or surprising",
+  "summary": "Move a slider and see how one number changes the answers of a model.",
+  "minutes": 4,
+  "analogy": {
+    "title": "The same café, another mood",
+    "text": "At your café, you almost always order tea. That is low temperature: the safe choice. On a brave day, you order anything from the menu. That is high temperature. The menu did not change. The food did not change. Only how brave you are has changed.",
+    "prop": "dice"
+  },
+  "idea": {
+    "title": "How brave is the pick?",
+    "text": "The model gives every possible token a score. Temperature changes how scores become chances. When it is low, the best token wins almost every time. When it is high, weaker tokens get a real chance, so answers differ more. It does not make a model smarter. Some new models ignore this setting, so read the docs."
+  },
+  "visual": {
+    "kind": "temperature",
+    "prompt": "Slide the temperature, then pick a few words. What changes?",
+    "start": "For breakfast I drink",
+    "options": [
+      {
+        "text": "tea",
+        "score": 3
+      },
+      {
+        "text": "coffee",
+        "score": 2.5
+      },
+      {
+        "text": "juice",
+        "score": 1.4
+      },
+      {
+        "text": "milk",
+        "score": 1
+      },
+      {
+        "text": "soup",
+        "score": -1
+      }
+    ],
+    "say": {
+      "low": "Low: the best word wins nearly every time. Good for facts and data.",
+      "middle": "The normal mix. Mostly tea and coffee, sometimes something else.",
+      "high": "High: even soup gets a chance. More surprise, more nonsense."
+    }
+  },
+  "example": {
+    "title": "The maths behind the slider",
+    "code": "from math import exp\n\ndef chances(scores, temperature):\n    e = [exp(s / temperature) for s in scores]\n    return [round(x / sum(e), 2) for x in e]\n\nscores = [3.0, 2.0, 0.5]  # tea, coffee, soup\nfor t in [0.5, 1.0, 2.0]:\n    print(t, chances(scores, t))",
+    "runnable": true,
+    "expectedOutput": "0.5 [0.88, 0.12, 0.01]\n1.0 [0.69, 0.25, 0.06]\n2.0 [0.53, 0.32, 0.15]",
+    "note": "Look at the last number in each row. That is soup. At 0.5 it has no real chance. At 2.0 it does."
+  },
+  "exercises": [
+    {
+      "id": "llms-05-temperature-ex1",
+      "type": "fill-blank",
+      "question": "Temperature 0 means: always take the token with the highest chance. Fill the gap.",
+      "code": "chances = {\"tea\": 0.7, \"coffee\": 0.2, \"soup\": 0.1}\nprint(___(chances, key=chances.get))",
+      "options": [
+        {
+          "text": "max",
+          "correct": true,
+          "why": "Always taking the best token is called greedy decoding. No luck is involved."
+        },
+        {
+          "text": "min",
+          "correct": false,
+          "why": "This takes the token with the smallest chance. You would get soup every time."
+        },
+        {
+          "text": "sorted",
+          "correct": false,
+          "why": "This gives the whole list in order, not one token."
+        }
+      ],
+      "expectedOutput": "tea"
+    },
+    {
+      "id": "llms-05-temperature-ex2",
+      "type": "guess-output",
+      "question": "Another setting, top-k, keeps only the best k tokens. What prints?",
+      "code": "ranked = [\"tea\", \"coffee\", \"juice\", \"soup\"]\ntop_k = 2\nprint(ranked[:top_k])",
+      "options": [
+        {
+          "text": "['tea', 'coffee']",
+          "correct": true,
+          "why": "Only the first two stay. The model then picks one of them, so soup can never come."
+        },
+        {
+          "text": "['juice', 'soup']",
+          "correct": false,
+          "why": "That is `ranked[top_k:]`, the part that is thrown away."
+        },
+        {
+          "text": "['tea', 'coffee', 'juice']",
+          "correct": false,
+          "why": "A slice stops before its end. `[:2]` gives two items."
+        }
+      ]
+    },
+    {
+      "id": "llms-05-temperature-ex3",
+      "type": "multiple-choice",
+      "question": "Your app reads an invoice and returns the total. Your model supports temperature. What do you choose?",
+      "options": [
+        {
+          "text": "Low",
+          "correct": true,
+          "why": "There is one right answer. You want the most likely token, not a surprise."
+        },
+        {
+          "text": "High, so it is more creative",
+          "correct": false,
+          "why": "A creative invoice total is a wrong invoice total."
+        },
+        {
+          "text": "It does not matter",
+          "correct": false,
+          "why": "It does. With a high value, a less likely number can be picked by chance."
+        }
+      ]
+    }
+  ],
+  "atWork": {
+    "title": "Check if the setting still works",
+    "text": "This changes fast. Google says that its newer Gemini models ignore temperature, top-p and top-k, and asks people to remove them. So teams read the docs of the exact model they use. They control the style with clear instructions and examples instead. And they never count on getting the same words twice."
+  },
+  "interview": {
+    "question": "What does the temperature setting do?",
+    "answer": "Temperature controls how random the choice of the next token is. A low value makes the most likely token win almost always, and a high value gives weaker tokens a bigger chance. I use a low value for facts and data, but I check the docs first, because some newer models ignore this setting.",
+    "points": [
+      "It controls randomness, not quality",
+      "Low for facts, higher for ideas",
+      "Some new models ignore it"
+    ],
+    "followUps": [
+      {
+        "question": "Is an answer always true at temperature 0?",
+        "answer": "No. It is the most likely answer, not the true one. If the model learned something wrong, it will repeat the same mistake every time."
+      },
+      {
+        "question": "What do top-k and top-p do?",
+        "answer": "They cut the list before picking. Top-k keeps the k most likely tokens. Top-p keeps the smallest group of tokens whose chances together reach p."
+      }
+    ]
+  },
+  "sources": [
+    "https://ai.google.dev/gemini-api/docs/prompting-strategies",
+    "https://huggingface.co/docs/transformers/generation_strategies"
+  ]
+}

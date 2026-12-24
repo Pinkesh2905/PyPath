@@ -1,0 +1,180 @@
+{
+  "$schema": "../lesson.schema.json",
+  "id": "llms-10-evals",
+  "path": "llms",
+  "module": "LLMs in real apps",
+  "order": 10,
+  "title": "How do you know it works?",
+  "summary": "Build a small test set for AI answers, so you do not have to guess.",
+  "minutes": 5,
+  "analogy": {
+    "title": "Taste every pot",
+    "text": "A soup kitchen changes the recipe a little. One cook tastes one spoon and says: \"Better!\" But maybe it is only better for that cook. A good kitchen always asks the same ten people, before and after the change. Then it compares. That is an eval.",
+    "prop": "lens"
+  },
+  "idea": {
+    "title": "A test for fuzzy answers",
+    "text": "An eval is a set of real questions, plus a way to score the answers. Run it before and after every change: a new prompt, a new model, new documents. Use normal code to score when you can. For open answers, a second model can be the judge, with clear rules. Sometimes compare the judge with real people."
+  },
+  "visual": {
+    "kind": "sort-bins",
+    "prompt": "Which check fits best?",
+    "bins": [
+      {
+        "id": "code",
+        "name": "Normal code"
+      },
+      {
+        "id": "judge",
+        "name": "A model as judge"
+      },
+      {
+        "id": "human",
+        "name": "A person"
+      }
+    ],
+    "items": [
+      {
+        "text": "Is the answer valid JSON?",
+        "bin": "code",
+        "why": "Yes or no, fast and free. Code is perfect for this."
+      },
+      {
+        "text": "Is the label `refund`, as we expected?",
+        "bin": "code",
+        "why": "Compare two words. No model needed."
+      },
+      {
+        "text": "Is this reply friendly and clear?",
+        "bin": "judge",
+        "why": "There is no single right text. A model with clear rules can score thousands of replies."
+      },
+      {
+        "text": "Does the summary hold all the main points?",
+        "bin": "judge",
+        "why": "This needs reading. A judge model can compare the two texts."
+      },
+      {
+        "text": "Is our judge model itself any good?",
+        "bin": "human",
+        "why": "Someone must check the checker. People score a few cases, and you compare."
+      },
+      {
+        "text": "Can we send this health advice to a patient?",
+        "bin": "human",
+        "why": "The risk is high. A person with knowledge must decide."
+      }
+    ]
+  },
+  "example": {
+    "title": "Your first eval",
+    "code": "cases = [(\"Where is my box?\", \"delivery\"),\n         (\"Money back please\", \"refund\"),\n         (\"It came broken\", \"refund\")]\n\ndef model(text):  # a fake model\n    return \"refund\" if \"back\" in text else \"delivery\"\n\nright = 0\nfor text, wanted in cases:\n    got = model(text)\n    right += got == wanted\n    print(\"ok\" if got == wanted else \"WRONG\", \"-\", text)\nprint(right, \"of\", len(cases), \"right\")",
+    "runnable": true,
+    "expectedOutput": "ok - Where is my box?\nok - Money back please\nWRONG - It came broken\n2 of 3 right",
+    "note": "Three cases are only a start. Use real questions from real users, and add every new failure."
+  },
+  "exercises": [
+    {
+      "id": "llms-10-evals-ex1",
+      "type": "guess-output",
+      "question": "Two prompts answered the same 4 questions. What prints?",
+      "code": "old = [True, True, False, True]\nnew = [True, True, True, False]\nprint(sum(old), sum(new))",
+      "options": [
+        {
+          "text": "3 3",
+          "correct": true,
+          "why": "The score is the same. But look closer: question 3 got fixed, and question 4 broke. Always read the single cases."
+        },
+        {
+          "text": "True True",
+          "correct": false,
+          "why": "`sum` counts. True counts as 1, so you get numbers."
+        },
+        {
+          "text": "4 4",
+          "correct": false,
+          "why": "4 is the number of questions. Each list has one False, and False counts as 0."
+        }
+      ]
+    },
+    {
+      "id": "llms-10-evals-ex2",
+      "type": "arrange-lines",
+      "question": "Count the right answers. Put the lines in order.",
+      "lines": [
+        {
+          "text": "score = 0",
+          "why": "Start the counter before the loop."
+        },
+        {
+          "text": "for got, want in [(\"a\", \"a\"), (\"b\", \"c\")]:",
+          "why": "Go through the answers, one by one."
+        },
+        {
+          "text": "    score += got == want",
+          "why": "True counts as 1, False as 0."
+        },
+        {
+          "text": "print(score)",
+          "why": "Print once, after the loop."
+        }
+      ],
+      "shuffled": [
+        3,
+        1,
+        0,
+        2
+      ],
+      "expectedOutput": "1",
+      "success": "Yes. This small loop is the heart of every eval tool."
+    },
+    {
+      "id": "llms-10-evals-ex3",
+      "type": "multiple-choice",
+      "question": "You changed the prompt. The one example you tried looks better. What now?",
+      "options": [
+        {
+          "text": "Run the whole eval set and compare",
+          "correct": true,
+          "why": "One example is luck. The set shows what got better and what broke."
+        },
+        {
+          "text": "Release it. You saw that it works.",
+          "correct": false,
+          "why": "You saw that it works once. It may have broken ten other cases."
+        },
+        {
+          "text": "Ask the same question three more times",
+          "correct": false,
+          "why": "This tests only one question. Your users ask many different ones."
+        }
+      ]
+    }
+  ],
+  "atWork": {
+    "title": "Every complaint becomes a test",
+    "text": "A user reports a wrong answer. The team fixes it, and adds the question to the eval set. So the same mistake cannot come back in silence. After a few months, this set is worth more than the prompt itself. New models come often. With a good set, you can compare one in an hour."
+  },
+  "interview": {
+    "question": "How do you test an LLM feature?",
+    "answer": "I build an eval set with real questions and the results I expect, and I run it before and after every change. Where possible I score with code, like exact match or valid JSON, and for open answers I use a second model as a judge with clear rules. Every real failure becomes a new test case.",
+    "points": [
+      "A set of real questions",
+      "Code checks first, then a judge",
+      "Failures become new cases"
+    ],
+    "followUps": [
+      {
+        "question": "Why not only use normal unit tests?",
+        "answer": "I use them too, for the code around the model. But the same question can get different correct answers, so I also need scores over many cases, not one exact text."
+      },
+      {
+        "question": "What is the risk of a model as judge?",
+        "answer": "It can be wrong or have a preference, for example for long answers. So I give it clear rules, and I compare its scores with people on a small sample."
+      }
+    ]
+  },
+  "sources": [
+    "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+  ]
+}

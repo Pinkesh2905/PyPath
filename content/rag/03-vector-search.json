@@ -1,0 +1,210 @@
+{
+  "$schema": "../lesson.schema.json",
+  "id": "rag-03-vector-search",
+  "path": "rag",
+  "module": "Build a RAG system",
+  "order": 3,
+  "title": "Find the closest meaning",
+  "summary": "How a vector database works, and how to filter what a user may see.",
+  "minutes": 5,
+  "analogy": {
+    "title": "The nearest café",
+    "text": "You stand in a new city and ask your map: the three nearest cafés, please. The map does not read every street in the country. It has an index, so it looks only near you. A vector database does this with meaning. Your question is where you stand.",
+    "prop": "map"
+  },
+  "idea": {
+    "title": "Index once, search many times",
+    "text": "Each chunk is embedded and saved: the vector, the text, and details like file name and owner. For a question, you embed the question and ask for the k closest chunks. Comparing with every vector is exact, but slow for millions. So databases use an index like HNSW. It is much faster, and it may miss a few."
+  },
+  "visual": {
+    "kind": "meaning-map",
+    "prompt": "You are the vector database. Tap a question to get the 3 closest chunks.",
+    "top": 3,
+    "points": [
+      {
+        "text": "Holiday rules",
+        "at": [
+          0.1,
+          0.95
+        ]
+      },
+      {
+        "text": "Sick leave",
+        "at": [
+          0.3,
+          0.82
+        ]
+      },
+      {
+        "text": "Expense claims",
+        "at": [
+          0.5,
+          0.68
+        ]
+      },
+      {
+        "text": "Travel costs",
+        "at": [
+          0.66,
+          0.53
+        ]
+      },
+      {
+        "text": "Office keys",
+        "at": [
+          0.84,
+          0.37
+        ]
+      },
+      {
+        "text": "New laptop",
+        "at": [
+          0.8,
+          0.21
+        ]
+      },
+      {
+        "text": "Wifi password",
+        "at": [
+          0.86,
+          0.06
+        ]
+      }
+    ],
+    "queries": [
+      {
+        "text": "Can I take Friday off?",
+        "at": [
+          0.14,
+          0.92
+        ],
+        "best": "Holiday rules",
+        "say": "Friday off is a holiday question. The third result fits less: k = 3 always gives three, good or bad."
+      },
+      {
+        "text": "Who pays for my train?",
+        "at": [
+          0.68,
+          0.55
+        ],
+        "best": "Travel costs",
+        "say": "The best chunk is about travel. Expense claims is close, and it may help too."
+      },
+      {
+        "text": "How do I get online?",
+        "at": [
+          0.93,
+          0.08
+        ],
+        "best": "Wifi password",
+        "say": "Online and wifi share no letters, but they share a meaning."
+      }
+    ]
+  },
+  "example": {
+    "title": "A vector database in 12 lines",
+    "code": "store = [([0.9, 0.1], \"Holiday rules\", \"hr\"),\n         ([0.7, 0.3], \"Sick leave\", \"hr\"),\n         ([0.1, 0.9], \"Wifi help\", \"it\")]\n\ndef search(query, k, team=None):\n    rows = [r for r in store if team in (None, r[2])]\n    dot = lambda r: sum(a * b for a, b in zip(query, r[0]))\n    rows.sort(key=dot, reverse=True)\n    return [r[1] for r in rows[:k]]\n\nprint(search([1.0, 0.0], k=2))\nprint(search([1.0, 0.0], k=2, team=\"it\"))",
+    "runnable": true,
+    "expectedOutput": "['Holiday rules', 'Sick leave']\n['Wifi help']",
+    "note": "The second search filters first, so it finds only one row. Filters are how you keep private files private."
+  },
+  "exercises": [
+    {
+      "id": "rag-03-vector-search-ex1",
+      "type": "guess-output",
+      "question": "The rows are sorted by score. What prints?",
+      "code": "rows = [(\"Wifi\", 0.2), (\"Holiday\", 0.9), (\"Travel\", 0.5)]\nrows.sort(key=lambda r: r[1], reverse=True)\nprint(rows[0][0])",
+      "options": [
+        {
+          "text": "Holiday",
+          "correct": true,
+          "why": "`r[1]` is the score. Reversed, the biggest score comes first."
+        },
+        {
+          "text": "Wifi",
+          "correct": false,
+          "why": "Wifi was first before the sort. It has the smallest score."
+        },
+        {
+          "text": "0.9",
+          "correct": false,
+          "why": "`rows[0]` is the best row, and the last `[0]` takes its name, not its score."
+        }
+      ]
+    },
+    {
+      "id": "rag-03-vector-search-ex2",
+      "type": "fill-blank",
+      "question": "Ana may see only files for \"all\". What is missing in this search?",
+      "code": "rows = [(\"Salary list\", \"boss\"), (\"Lunch menu\", \"all\")]\nallowed = \"all\"\nprint([name for name, who in rows if ___])",
+      "options": [
+        {
+          "text": "who == allowed",
+          "correct": true,
+          "why": "The salary list never reaches the prompt. So the model cannot tell anyone about it."
+        },
+        {
+          "text": "who != allowed",
+          "correct": false,
+          "why": "This is the wrong way round. Ana would see the salary list and nothing else."
+        },
+        {
+          "text": "True",
+          "correct": false,
+          "why": "Now everybody sees everything. This is a real and dangerous bug in RAG systems."
+        }
+      ],
+      "expectedOutput": "['Lunch menu']"
+    },
+    {
+      "id": "rag-03-vector-search-ex3",
+      "type": "multiple-choice",
+      "question": "Your index is HNSW. A test shows that it sometimes misses a close chunk. Why?",
+      "options": [
+        {
+          "text": "It is approximate: it trades a little accuracy for speed",
+          "correct": true,
+          "why": "It does not look at every vector. You can tune it, and compare it with an exact search."
+        },
+        {
+          "text": "The database lost the row",
+          "correct": false,
+          "why": "The row is there. An exact search would find it."
+        },
+        {
+          "text": "Vectors change over time",
+          "correct": false,
+          "why": "A saved vector stays the same until you embed the text again."
+        }
+      ]
+    }
+  ],
+  "atWork": {
+    "title": "You may already have one",
+    "text": "A Django team often uses PostgreSQL already. The pgvector extension adds a vector column and nearest-neighbour search to it, and its Python package has a Django field. So the text, the owner and the vector live in one table, and a normal filter keeps private rows out. Many projects need no extra database."
+  },
+  "interview": {
+    "question": "How does a vector database work?",
+    "answer": "It stores an embedding for each chunk, together with the text and details like the owner. For a question, I send the vector of the question and get back the k closest chunks. For large data it uses an approximate index like HNSW, which is much faster but can miss a few results.",
+    "points": [
+      "Stores vector, text and details",
+      "Returns the k closest chunks",
+      "Approximate index: fast, may miss some"
+    ],
+    "followUps": [
+      {
+        "question": "How do you stop users from seeing private documents?",
+        "answer": "I save who may read each chunk, and I filter by that inside the search. I never rely on the prompt for this, because text that reaches the model can leak."
+      },
+      {
+        "question": "Do you always need a special vector database?",
+        "answer": "No. For many projects PostgreSQL with pgvector is enough. For a very small set, comparing with every vector is fine and exact."
+      }
+    ]
+  },
+  "sources": [
+    "https://github.com/pgvector/pgvector",
+    "https://github.com/pgvector/pgvector-python",
+    "https://learn.microsoft.com/en-us/azure/search/hybrid-search-overview"
+  ]
+}

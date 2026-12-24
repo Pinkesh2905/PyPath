@@ -1,0 +1,174 @@
+{
+  "$schema": "../lesson.schema.json",
+  "id": "llms-07-structured-output",
+  "path": "llms",
+  "module": "LLMs in real apps",
+  "order": 7,
+  "title": "Answers that code can read",
+  "summary": "Ask for JSON with a fixed shape, and never trust the values without a check.",
+  "minutes": 5,
+  "analogy": {
+    "title": "A form, not a letter",
+    "text": "At the doctor, you do not write a long letter about your life. You fill in a form: name, age, problem. Each answer has its own box. The next person can read it in a second. For your code, a free answer is a long letter. JSON is the form.",
+    "prop": "letter"
+  },
+  "idea": {
+    "title": "Ask for data, then check it",
+    "text": "Code cannot work with a friendly paragraph. So ask for JSON with a fixed shape, called a schema. Many model APIs can make the answer follow your schema. That makes the shape right. It does not make the values true. So check the values in your own code, and decide what happens when a check fails."
+  },
+  "visual": {
+    "kind": "sort-bins",
+    "prompt": "The form wants a name and an age. What is wrong with each answer?",
+    "bins": [
+      {
+        "id": "ok",
+        "name": "Good"
+      },
+      {
+        "id": "shape",
+        "name": "Wrong shape"
+      },
+      {
+        "id": "value",
+        "name": "Bad value"
+      }
+    ],
+    "items": [
+      {
+        "text": "`{\"name\": \"Ana\", \"age\": 31}`",
+        "bin": "ok",
+        "why": "Both boxes are filled, and 31 is a normal age."
+      },
+      {
+        "text": "Sure! Here is the data: Ana, 31.",
+        "bin": "shape",
+        "why": "Nice for a person. But this is not JSON, so `json.loads` fails."
+      },
+      {
+        "text": "`{\"name\": \"Ana\", \"age\": 900}`",
+        "bin": "value",
+        "why": "The shape is perfect. But nobody is 900. Only your own check can find this."
+      },
+      {
+        "text": "`{\"name\": \"Ana\"}`",
+        "bin": "shape",
+        "why": "The age is missing. A schema can say that a field is required."
+      },
+      {
+        "text": "`{\"name\": \"Ana\", \"age\": \"old\"}`",
+        "bin": "shape",
+        "why": "The age must be a number. A schema can check the type."
+      },
+      {
+        "text": "`{\"name\": \"Ana\", \"age\": -4}`",
+        "bin": "value",
+        "why": "It is a number, so the type is right. The value makes no sense."
+      }
+    ]
+  },
+  "example": {
+    "title": "Read it, check it, or ask again",
+    "code": "import json\n\ndef read(answer):\n    try:\n        data = json.loads(answer)\n    except json.JSONDecodeError:\n        return \"not JSON, ask again\"\n    if not 0 < data.get(\"age\", 0) < 130:\n        return \"bad age, ask again\"\n    return data\n\nprint(read(\"Sure! The age is 31.\"))\nprint(read('{\"age\": 900}'))\nprint(read('{\"age\": 31}'))",
+    "runnable": true,
+    "expectedOutput": "not JSON, ask again\nbad age, ask again\n{'age': 31}",
+    "note": "Two gates. The first checks the shape. The second checks the value. In real projects, Pydantic does both with less code."
+  },
+  "exercises": [
+    {
+      "id": "llms-07-structured-output-ex1",
+      "type": "guess-output",
+      "question": "The model sent this JSON. What prints?",
+      "code": "import json\ndata = json.loads('{\"tags\": [\"new\", \"sale\"]}')\nprint(data[\"tags\"][1])",
+      "options": [
+        {
+          "text": "sale",
+          "correct": true,
+          "why": "`json.loads` makes a dict. `tags` is a list, and position 1 is the second item."
+        },
+        {
+          "text": "new",
+          "correct": false,
+          "why": "Counting starts at 0, so \"new\" is position 0."
+        },
+        {
+          "text": "[\"new\", \"sale\"]",
+          "correct": false,
+          "why": "That is the whole list. The `[1]` takes one item from it."
+        }
+      ]
+    },
+    {
+      "id": "llms-07-structured-output-ex2",
+      "type": "fill-blank",
+      "question": "Ask again until the answer is a number. Then stop. What is missing?",
+      "code": "answers = [\"oops\", \"42\", \"hm\"]\nfor tries, answer in enumerate(answers, start=1):\n    if answer.isdigit():\n        ___\nprint(tries, answer)",
+      "options": [
+        {
+          "text": "break",
+          "correct": true,
+          "why": "The second answer is good, so the loop stops there. No more calls, no more cost."
+        },
+        {
+          "text": "continue",
+          "correct": false,
+          "why": "`continue` goes to the next answer. You would throw the good one away."
+        },
+        {
+          "text": "pass",
+          "correct": false,
+          "why": "`pass` does nothing. The loop goes on, and the last answer wins."
+        }
+      ],
+      "expectedOutput": "2 42"
+    },
+    {
+      "id": "llms-07-structured-output-ex3",
+      "type": "multiple-choice",
+      "question": "The API promises that the answer follows your schema. Do you still need your own checks?",
+      "options": [
+        {
+          "text": "Yes. The shape is right, but a value can be wrong.",
+          "correct": true,
+          "why": "An age of 900 is a correct number in the correct box. Only your code knows that it is nonsense."
+        },
+        {
+          "text": "No. The schema checks everything.",
+          "correct": false,
+          "why": "A schema checks the shape and the types. It cannot know if a price is the real price."
+        },
+        {
+          "text": "No. The model checks itself.",
+          "correct": false,
+          "why": "A model can be sure and wrong at the same time. Check with normal code."
+        }
+      ]
+    }
+  ],
+  "atWork": {
+    "title": "One class, two jobs",
+    "text": "Python teams describe the form once, as a Pydantic class. This class makes the JSON schema for the model. The same class also checks the answer. If a check fails, the app sends the error text back and asks once more. After two or three tries it stops, writes a log, and shows a friendly error."
+  },
+  "interview": {
+    "question": "How do you get reliable structured data from an LLM?",
+    "answer": "I ask for JSON and give the API a schema, so the shape of the answer is fixed. Then I validate the values in my own code, for example with Pydantic, because a correct shape can still hold a wrong value. If validation fails, I retry a few times with the error message, and then I stop.",
+    "points": [
+      "Give a JSON schema",
+      "Validate the values in my code",
+      "Retry with a limit"
+    ],
+    "followUps": [
+      {
+        "question": "What can a schema not catch?",
+        "answer": "It cannot know if a value is true. A wrong price is still a number. For this I compare with the source, or with rules from the business."
+      },
+      {
+        "question": "What do you do after the last retry fails?",
+        "answer": "I do not guess. I log the case, show a clear error or send it to a person, and add it to my test set."
+      }
+    ]
+  },
+  "sources": [
+    "https://ai.google.dev/gemini-api/docs/structured-output",
+    "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
+  ]
+}

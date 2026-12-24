@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.tools/
+public/pyodide/
+*.log
+
+# Signing key: never commit. Back it up somewhere safe.
+keystore/
+*.jks
+*.keystore
+
+# Built apps
+releases/
+*.apk
+
+# Secrets
+.env*

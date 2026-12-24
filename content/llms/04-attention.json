@@ -1,0 +1,194 @@
+{
+  "$schema": "../lesson.schema.json",
+  "id": "llms-04-attention",
+  "path": "llms",
+  "module": "How LLMs work",
+  "order": 4,
+  "title": "Attention: words look at words",
+  "summary": "See how a model finds out what \"it\" means in a sentence.",
+  "minutes": 5,
+  "analogy": {
+    "title": "Who is \"she\"?",
+    "text": "You join a meeting late. Someone says: \"She will send it tomorrow.\" Who is she? What is it? You think back to what people said before. Some words help you a lot. Most words do not. Attention lets a model do this for every single token.",
+    "prop": "lens"
+  },
+  "idea": {
+    "title": "Every token weighs the others",
+    "text": "In a transformer, each token asks: which other tokens help me here? It gives each one a weight. All the weights together make 1. Then it takes information from the important tokens. So `bank` can mean something else near `river` than near `money`. Many attention heads do this side by side."
+  },
+  "visual": {
+    "kind": "attention",
+    "prompt": "Tap a word with a border. Which other words does it look at?",
+    "words": [
+      "The",
+      "dog",
+      "did",
+      "not",
+      "cross",
+      "the",
+      "road",
+      "because",
+      "it",
+      "was",
+      "tired"
+    ],
+    "looks": [
+      {
+        "from": 8,
+        "weights": [
+          0.03,
+          0.58,
+          0.02,
+          0.02,
+          0.05,
+          0.03,
+          0.07,
+          0.02,
+          0.04,
+          0.02,
+          0.12
+        ],
+        "say": "`it` looks mostly at `dog`. A road cannot be tired. So the model learns that `it` is the dog."
+      },
+      {
+        "from": 10,
+        "weights": [
+          0.02,
+          0.46,
+          0.01,
+          0.03,
+          0.05,
+          0.01,
+          0.02,
+          0.05,
+          0.24,
+          0.08,
+          0.03
+        ],
+        "say": "`tired` looks at `dog` and `it`. It wants to know: who is tired?"
+      },
+      {
+        "from": 4,
+        "weights": [
+          0.02,
+          0.27,
+          0.05,
+          0.18,
+          0.05,
+          0.04,
+          0.34,
+          0.02,
+          0.01,
+          0.01,
+          0.01
+        ],
+        "say": "`cross` looks at `road` and `dog`: what is crossed, and by whom. It also needs `not`."
+      }
+    ]
+  },
+  "example": {
+    "title": "From scores to weights",
+    "code": "from math import exp\n\nwords = [\"dog\", \"road\", \"tired\"]\nscores = [3.0, 1.0, 2.0]  # how well each fits \"it\"\n\ntotal = sum(exp(s) for s in scores)\nweights = [exp(s) / total for s in scores]\nfor word, weight in zip(words, weights):\n    print(word, round(weight, 2))\nprint(\"sum\", round(sum(weights), 2))",
+    "runnable": true,
+    "expectedOutput": "dog 0.67\nroad 0.09\ntired 0.24\nsum 1.0",
+    "note": "This step is called softmax. It turns any scores into weights that add up to 1. The scores here are made up. A real model learns them."
+  },
+  "exercises": [
+    {
+      "id": "llms-04-attention-ex1",
+      "type": "fill-blank",
+      "question": "The token takes 90% from the first value and 10% from the second. Which sign mixes them?",
+      "code": "values = [10, 20]\nweights = [0.9, 0.1]\nmix = sum(v ___ w for v, w in zip(values, weights))\nprint(mix)",
+      "options": [
+        {
+          "text": "*",
+          "correct": true,
+          "why": "10 * 0.9 plus 20 * 0.1 gives 11. The result stays close to the value with the big weight."
+        },
+        {
+          "text": "+",
+          "correct": false,
+          "why": "Adding the weight changes almost nothing: 10.9 plus 20.1. The weight must decide how much we take."
+        },
+        {
+          "text": "/",
+          "correct": false,
+          "why": "Dividing by 0.1 makes the least important value huge. That is the opposite of what we want."
+        }
+      ],
+      "expectedOutput": "11.0"
+    },
+    {
+      "id": "llms-04-attention-ex2",
+      "type": "guess-output",
+      "question": "When a model writes, a token may look at itself and at what came before. What prints?",
+      "code": "words = [\"I\", \"love\", \"hot\", \"tea\"]\nat = 2\nprint(words[:at + 1])",
+      "options": [
+        {
+          "text": "['I', 'love', 'hot']",
+          "correct": true,
+          "why": "Position 2 is \"hot\". It may see \"I\", \"love\" and itself. \"tea\" is the future, so it is hidden."
+        },
+        {
+          "text": "['I', 'love']",
+          "correct": false,
+          "why": "A slice stops before its end. The end is `at + 1`, so position 2 is still inside."
+        },
+        {
+          "text": "['tea']",
+          "correct": false,
+          "why": "\"tea\" comes later. If the model could see it, guessing the next word would be cheating."
+        }
+      ]
+    },
+    {
+      "id": "llms-04-attention-ex3",
+      "type": "multiple-choice",
+      "question": "What was new about the transformer, compared with models that read one word after another?",
+      "options": [
+        {
+          "text": "Each token can look directly at any other token",
+          "correct": true,
+          "why": "A word at the start can help a word at the end at once. It does not have to be carried through every step."
+        },
+        {
+          "text": "It does not need training data",
+          "correct": false,
+          "why": "It needs a lot of training data. The attention weights come from what it learned."
+        },
+        {
+          "text": "It only reads the last word",
+          "correct": false,
+          "why": "The opposite is true. It can use the whole text in its context."
+        }
+      ]
+    }
+  ],
+  "atWork": {
+    "title": "You will not write this yourself",
+    "text": "Most AI engineers never build attention by hand. They use a ready model. But the idea explains real things: why more text costs more work, why the order and the place of facts can matter, and why unclear words like \"it\" in a prompt can lead to a wrong answer. Write the name again instead."
+  },
+  "interview": {
+    "question": "What is attention in a transformer?",
+    "answer": "Attention lets every token weigh how important the other tokens are for it. The model mixes information using these weights, so a word gets its meaning from the words around it. This is the main idea of the transformer, and it works well even when the related words are far apart.",
+    "points": [
+      "Each token weighs the other tokens",
+      "The context gives a word its meaning",
+      "Works for words far apart"
+    ],
+    "followUps": [
+      {
+        "question": "What are query, key and value?",
+        "answer": "Each token makes three vectors. The query says what it is looking for, and the key says what a token offers. Together they give the weight. The value is the information that is passed on."
+      },
+      {
+        "question": "Why are there many attention heads?",
+        "answer": "Each head can learn a different kind of relation. One may link a verb to its subject, and another may link \"it\" to a name. Their results are combined."
+      }
+    ]
+  },
+  "sources": [
+    "https://arxiv.org/abs/1706.03762",
+    "https://developers.google.com/machine-learning/crash-course/llm/transformers"
+  ]
+}

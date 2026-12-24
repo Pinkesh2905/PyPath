@@ -1,0 +1,172 @@
+{
+  "$schema": "../lesson.schema.json",
+  "id": "rag-05-reranking",
+  "path": "rag",
+  "module": "Build a RAG system",
+  "order": 5,
+  "title": "A second, careful look",
+  "summary": "Search fast through millions, then read the best 100 slowly.",
+  "minutes": 4,
+  "analogy": {
+    "title": "First a quick look, then a slow read",
+    "text": "You get 500 letters for one job. You cannot read them all slowly. So you look at each for five seconds and keep 20. Then you read these 20 with care and choose three. Fast first, careful second. Reranking is this second step.",
+    "prop": "letter"
+  },
+  "idea": {
+    "title": "Fast first, careful second",
+    "text": "Vector search compares vectors that were made before, so it is fast. But no model has read your question and the chunk together. A reranker does this: it reads both and gives a score. It is better, but slow. So search first for about 100 chunks, rerank them, and send only the best few to the LLM."
+  },
+  "visual": {
+    "kind": "sort-bins",
+    "prompt": "You are the reranker. The question: can I return food?",
+    "bins": [
+      {
+        "id": "keep",
+        "name": "Send to the LLM"
+      },
+      {
+        "id": "drop",
+        "name": "Drop it"
+      }
+    ],
+    "items": [
+      {
+        "text": "We take food back only if it is spoiled.",
+        "bin": "keep",
+        "why": "This is the answer itself."
+      },
+      {
+        "text": "Our food section opens at seven.",
+        "bin": "drop",
+        "why": "It is about food, but not about returns. Vector search may still like it."
+      },
+      {
+        "text": "Please return the trolley after shopping.",
+        "bin": "drop",
+        "why": "The word \"return\" fooled the search. The meaning is different."
+      },
+      {
+        "text": "Spoiled food: show the receipt to get your money.",
+        "bin": "keep",
+        "why": "It tells how to do it. Useful for the answer."
+      },
+      {
+        "text": "We give food that is left over to a food bank.",
+        "bin": "drop",
+        "why": "A nice fact, but it does not help this customer."
+      }
+    ]
+  },
+  "example": {
+    "title": "Rerank three results",
+    "code": "question = \"can i return food\"\nfound = [\"Return the trolley please\",\n         \"Food opens at seven\",\n         \"You can not return food\"]\n\ndef score(text):  # a real reranker is a model\n    asked = set(question.split())\n    return len(asked & set(text.lower().split()))\n\nranked = sorted(found, key=score, reverse=True)\nfor text in ranked[:2]:\n    print(score(text), text)",
+    "runnable": true,
+    "expectedOutput": "3 You can not return food\n1 Return the trolley please",
+    "note": "The best text was last, and now it is first. Our score only counts words. A real reranker reads both texts and understands them."
+  },
+  "exercises": [
+    {
+      "id": "rag-05-reranking-ex1",
+      "type": "guess-output",
+      "question": "A reranker needs 10 ms for each text. How many minutes for 600,000 texts?",
+      "code": "texts = 600_000\nms_each = 10\nprint(texts * ms_each / 1000 / 60)",
+      "options": [
+        {
+          "text": "100.0",
+          "correct": true,
+          "why": "100 minutes for one question! That is why you rerank only the first 100 results."
+        },
+        {
+          "text": "6000.0",
+          "correct": false,
+          "why": "That is the number of seconds. The code divides by 60 once more."
+        },
+        {
+          "text": "1.0",
+          "correct": false,
+          "why": "That would be true for 6,000 texts. Here there are 100 times more."
+        }
+      ]
+    },
+    {
+      "id": "rag-05-reranking-ex2",
+      "type": "arrange-lines",
+      "question": "Search wide, rerank, keep the best. Put the lines in order.",
+      "lines": [
+        {
+          "text": "found = [(\"b\", 2), (\"a\", 9), (\"c\", 5)]",
+          "why": "First the wide search brings some results."
+        },
+        {
+          "text": "found.sort(key=lambda f: f[1], reverse=True)",
+          "why": "Then the reranker puts the best score first."
+        },
+        {
+          "text": "top = found[:2]",
+          "why": "Now cut the list, after sorting."
+        },
+        {
+          "text": "print(top)",
+          "why": "These two go into the prompt."
+        }
+      ],
+      "shuffled": [
+        2,
+        3,
+        0,
+        1
+      ],
+      "expectedOutput": "[('a', 9), ('c', 5)]",
+      "success": "Yes. If you cut before sorting, you can throw the best one away."
+    },
+    {
+      "id": "rag-05-reranking-ex3",
+      "type": "multiple-choice",
+      "question": "The right chunk is not in the first 100 results. Can the reranker fix it?",
+      "options": [
+        {
+          "text": "No. It can only sort what the search found.",
+          "correct": true,
+          "why": "Then you must fix the search: better chunks, hybrid search, or more results."
+        },
+        {
+          "text": "Yes. It reads all documents again.",
+          "correct": false,
+          "why": "It reads only the texts you give it. That is why it is fast enough."
+        },
+        {
+          "text": "Yes, if it is a big model.",
+          "correct": false,
+          "why": "Even the best reader cannot choose a page that is not on the table."
+        }
+      ]
+    }
+  ],
+  "atWork": {
+    "title": "Is it worth the wait?",
+    "text": "A reranker makes each answer a little slower, and it costs money. So teams measure. They take test questions and check: how often is the right chunk in the top 3, with and without the reranker? If the number does not move, they leave it out. If it moves a lot, users will forgive the short wait."
+  },
+  "interview": {
+    "question": "What is reranking in RAG?",
+    "answer": "Reranking is a second step after search. The search quickly finds maybe 100 candidates, and then a reranker, often a cross-encoder, reads the question together with each chunk and gives a better score. Only the best few go to the LLM, so it gets less noise.",
+    "points": [
+      "Fast search first, about 100 results",
+      "Reranker reads question and text together",
+      "Only the best few go on"
+    ],
+    "followUps": [
+      {
+        "question": "What is the difference between a bi-encoder and a cross-encoder?",
+        "answer": "A bi-encoder embeds the question and the text apart, so the vectors can be made before and search is fast. A cross-encoder reads both together, which is better but much slower."
+      },
+      {
+        "question": "Why not give all 100 chunks to the LLM?",
+        "answer": "It costs more, it takes longer, and the important fact can get lost in the middle. A few good chunks work better."
+      }
+    ]
+  },
+  "sources": [
+    "https://sbert.net/examples/sentence_transformer/applications/retrieve_rerank/README.html",
+    "https://arxiv.org/abs/2307.03172"
+  ]
+}

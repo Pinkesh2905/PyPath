@@ -1,0 +1,176 @@
+{
+  "$schema": "../lesson.schema.json",
+  "id": "ai-basics-05-metrics",
+  "path": "ai-basics",
+  "module": "How machines learn",
+  "order": 5,
+  "title": "When 99% is bad",
+  "summary": "Accuracy, precision and recall.",
+  "minutes": 4,
+  "analogy": {
+    "title": "The guard who sleeps",
+    "text": "100 people walk through a gate. One of them is a thief. The guard sleeps and lets everyone pass. The guard was right 99 times out of 100! But the only job was to catch the thief. A high score can hide a useless model.",
+    "prop": "lens"
+  },
+  "idea": {
+    "title": "Ask the right question",
+    "text": "Accuracy asks: how often is the model right? When one group is rare, this can fool you. Precision asks: when the model says spam, how often is it true? Recall asks: how much of the real spam did it find? Often, when one goes up, the other goes down."
+  },
+  "visual": {
+    "kind": "threshold",
+    "prompt": "Move the cut-off. Watch false alarms and missed spam.",
+    "yes": "spam",
+    "items": [
+      {
+        "text": "Win a free phone now",
+        "score": 0.95,
+        "isYes": true
+      },
+      {
+        "text": "Your bank needs your PIN",
+        "score": 0.85,
+        "isYes": true
+      },
+      {
+        "text": "Cheap pills online",
+        "score": 0.75,
+        "isYes": true
+      },
+      {
+        "text": "Big sale at your shop",
+        "score": 0.55,
+        "isYes": false
+      },
+      {
+        "text": "Team lunch on Friday",
+        "score": 0.45,
+        "isYes": false
+      },
+      {
+        "text": "You have a new prize",
+        "score": 0.35,
+        "isYes": true
+      },
+      {
+        "text": "Your train ticket",
+        "score": 0.2,
+        "isYes": false
+      },
+      {
+        "text": "Mum: please call me",
+        "score": 0.1,
+        "isYes": false
+      }
+    ],
+    "say": {
+      "low": "Low cut-off: it finds all the spam, so recall is high. But good emails get blocked too, so precision drops.",
+      "middle": "In the middle: a few mistakes of both kinds. Which mistake is worse for you?",
+      "high": "High cut-off: no false alarms, so precision is high. But some spam gets through, so recall drops."
+    }
+  },
+  "example": {
+    "title": "A lazy model with 99% accuracy",
+    "code": "real = [\"ok\"] * 99 + [\"spam\"]\nguess = [\"ok\"] * 100\n\npairs = list(zip(real, guess))\nright = sum(r == g for r, g in pairs)\nfound = pairs.count((\"spam\", \"spam\"))\n\nprint(\"accuracy:\", right / 100)\nprint(\"recall:\", found / real.count(\"spam\"))",
+    "expectedOutput": "accuracy: 0.99\nrecall: 0.0",
+    "note": "This model always says ok. Accuracy looks great, but recall is 0. It never finds any spam.",
+    "runnable": true
+  },
+  "exercises": [
+    {
+      "id": "ai-basics-05-metrics-ex1",
+      "type": "fill-blank",
+      "question": "Fill in precision: of everything we called spam, how much was spam?",
+      "code": "caught = 8       # real spam, we said spam\nfalse_alarm = 2  # good email, we said spam\nmissed = 4       # real spam, we said ok\n\nprecision = ___\nprint(precision)",
+      "options": [
+        {
+          "text": "caught / (caught + missed)",
+          "correct": false,
+          "why": "This is recall. It asks how much of the real spam we found."
+        },
+        {
+          "text": "caught / (caught + false_alarm)",
+          "correct": true,
+          "why": "We said spam 10 times and were right 8 times. So precision is 0.8."
+        },
+        {
+          "text": "caught / false_alarm",
+          "correct": false,
+          "why": "This compares two groups. Precision needs everything we called spam below the line."
+        }
+      ],
+      "expectedOutput": "0.8"
+    },
+    {
+      "id": "ai-basics-05-metrics-ex2",
+      "type": "guess-output",
+      "question": "What is the recall?",
+      "code": "caught = 6\nmissed = 2\n\nrecall = caught / (caught + missed)\nprint(recall)",
+      "options": [
+        {
+          "text": "0.75",
+          "correct": true,
+          "why": "There were 8 real ones, and we found 6 of them. 6 / 8 is 0.75."
+        },
+        {
+          "text": "3.0",
+          "correct": false,
+          "why": "That is 6 / 2. Recall divides by all the real ones: 6 + 2."
+        },
+        {
+          "text": "0.25",
+          "correct": false,
+          "why": "That is the part we missed. Recall is the part we found."
+        }
+      ]
+    },
+    {
+      "id": "ai-basics-05-metrics-ex3",
+      "type": "multiple-choice",
+      "question": "A test looks for a serious illness. Missing a sick person is very dangerous. Which score matters most?",
+      "options": [
+        {
+          "text": "Accuracy",
+          "correct": false,
+          "why": "Most people are healthy, so accuracy can look great even if the test misses the sick ones."
+        },
+        {
+          "text": "Precision",
+          "correct": false,
+          "why": "Precision is about false alarms. A false alarm is bad, but here a missed person is worse."
+        },
+        {
+          "text": "Recall",
+          "correct": true,
+          "why": "Recall tells you how many of the really sick people were found."
+        }
+      ]
+    }
+  ],
+  "atWork": {
+    "title": "Which mistake hurts more?",
+    "text": "Before choosing a number, a team asks this question. Missing a sick patient is terrible, so a health test needs high recall. Putting a real invoice into spam is annoying, so a spam filter needs high precision. The business decides, not the maths. In an interview, always say which mistake hurts more, and why."
+  },
+  "interview": {
+    "question": "Why is accuracy sometimes a bad metric?",
+    "answer": "Accuracy can be misleading when one class is rare. If only 1% of emails are spam, a model that always says ok is 99% accurate but finds nothing. So I also look at precision, which is about false alarms, and recall, which is about missed cases.",
+    "points": [
+      "Rare classes make accuracy misleading",
+      "Precision: are the alarms true?",
+      "Recall: did we find them all?"
+    ],
+    "followUps": [
+      {
+        "question": "What is the F1 score?",
+        "answer": "It joins precision and recall into one number. It is high only when both are good. It is useful to compare models, but I still look at both numbers."
+      },
+      {
+        "question": "What is a confusion matrix?",
+        "answer": "A small table that counts the four results: true positives, false positives, true negatives and false negatives. Precision and recall are calculated from it."
+      }
+    ]
+  },
+  "sources": [
+    "https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall",
+    "https://developers.google.com/machine-learning/crash-course/classification/thresholding"
+  ]
+}

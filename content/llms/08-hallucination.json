@@ -1,0 +1,168 @@
+{
+  "$schema": "../lesson.schema.json",
+  "id": "llms-08-hallucination",
+  "path": "llms",
+  "module": "LLMs in real apps",
+  "order": 8,
+  "title": "When the model makes things up",
+  "summary": "Why LLMs invent facts, and four ways to make it happen less.",
+  "minutes": 4,
+  "analogy": {
+    "title": "The friend who never says \"I don't know\"",
+    "text": "You ask a friend for the way to the station. They have no idea. But they do not want to say it. So they smile and send you left. It sounded so sure! A language model can do the same. A sure voice is not a proof.",
+    "prop": "map"
+  },
+  "idea": {
+    "title": "Sounding right is not being right",
+    "text": "A hallucination is an answer that sounds true but is false. The model predicts likely text, and likely is not always true. You cannot remove this fully. You can make it rare: give the model the facts, tell it to use only them, allow \"I don't know\", and check the answer against the source."
+  },
+  "visual": {
+    "kind": "sort-bins",
+    "prompt": "The source says: open from 9, free parking. Is each claim supported?",
+    "bins": [
+      {
+        "id": "yes",
+        "name": "In the source"
+      },
+      {
+        "id": "no",
+        "name": "Made up"
+      }
+    ],
+    "items": [
+      {
+        "text": "The shop opens at 9.",
+        "bin": "yes",
+        "why": "The source says exactly this."
+      },
+      {
+        "text": "You can park and pay nothing.",
+        "bin": "yes",
+        "why": "Other words, same meaning. Free parking means you pay nothing."
+      },
+      {
+        "text": "The shop closes at 6.",
+        "bin": "no",
+        "why": "It sounds normal. But the source says nothing about closing."
+      },
+      {
+        "text": "Parking is free, but only on Sunday.",
+        "bin": "no",
+        "why": "Half true is the hardest to see. \"Only on Sunday\" was added."
+      },
+      {
+        "text": "There is space for 50 cars.",
+        "bin": "no",
+        "why": "A nice exact number, from nowhere. Exact numbers are not a sign of truth."
+      }
+    ]
+  },
+  "example": {
+    "title": "Check every claim",
+    "code": "source = \"Opens at 9. Parking is free.\"\nclaims = [\"Opens at 9\", \"Parking is free\",\n          \"Closes at 6\"]\n\nsupported = [c for c in claims if c in source]\nfor claim in claims:\n    if claim in supported:\n        print(\"ok:\", claim)\n    else:\n        print(\"NOT IN SOURCE:\", claim)\nprint(len(supported), \"of\", len(claims), \"supported\")",
+    "runnable": true,
+    "expectedOutput": "ok: Opens at 9\nok: Parking is free\nNOT IN SOURCE: Closes at 6\n2 of 3 supported",
+    "note": "Real checks compare the meaning, often with a second model. This one compares only letters. The idea is the same: no source, no claim."
+  },
+  "exercises": [
+    {
+      "id": "llms-08-hallucination-ex1",
+      "type": "guess-output",
+      "question": "This code gives the honest answer when a fact is missing. What prints?",
+      "code": "facts = {\"opens\": \"9\"}\nanswer = facts.get(\"closes\", \"I don't know\")\nprint(answer)",
+      "options": [
+        {
+          "text": "I don't know",
+          "correct": true,
+          "why": "The key \"closes\" is not there, so `get` returns the second value. Your prompt should allow this too."
+        },
+        {
+          "text": "9",
+          "correct": false,
+          "why": "9 belongs to \"opens\". The code asked for \"closes\"."
+        },
+        {
+          "text": "None",
+          "correct": false,
+          "why": "You get None only when `get` has no second value."
+        }
+      ]
+    },
+    {
+      "id": "llms-08-hallucination-ex2",
+      "type": "fix-bug",
+      "question": "The facts must be in the prompt. This prints False. Which line has the bug?",
+      "code": "facts = \"Parking is free.\"\nquestion = \"Is parking free?\"\nprompt = f\"Question: {question}\"\nprint(facts in prompt)",
+      "brokenLine": 3,
+      "hint": "This line is fine. Where should the facts go before the model sees them?",
+      "options": [
+        {
+          "text": "prompt = f\"Use only: {facts} Question: {question}\"",
+          "correct": true,
+          "why": "Now the model can read the answer in the prompt. It does not have to guess."
+        },
+        {
+          "text": "prompt = f\"Question: {question} Do not lie.\"",
+          "correct": false,
+          "why": "The model does not lie on purpose. It needs the facts, not a warning."
+        },
+        {
+          "text": "prompt = f\"Question: {question} Be exact.\"",
+          "correct": false,
+          "why": "Exact about what? The facts are still missing."
+        }
+      ],
+      "expectedOutput": "True"
+    },
+    {
+      "id": "llms-08-hallucination-ex3",
+      "type": "multiple-choice",
+      "question": "A chatbot invents rules about your company holidays. What helps most?",
+      "options": [
+        {
+          "text": "Give it the holiday page and ask it to quote from it",
+          "correct": true,
+          "why": "Now it can read the rule. And a quote is easy for a person to check."
+        },
+        {
+          "text": "Tell it to be more careful",
+          "correct": false,
+          "why": "It has no way to know your rules. Being careful does not add a fact."
+        },
+        {
+          "text": "Use a longer prompt",
+          "correct": false,
+          "why": "Longer is not better. Only the right facts help."
+        }
+      ]
+    }
+  ],
+  "atWork": {
+    "title": "Show where it comes from",
+    "text": "Good AI products show the source under the answer: a link, a page number or a short quote. This helps in two ways. The user can check it in seconds. And the team can test it: if the quote is not in the document, the app hides the answer and says that it found nothing."
+  },
+  "interview": {
+    "question": "What is a hallucination, and how do you reduce it?",
+    "answer": "A hallucination is an answer that sounds right but is not true, because the model predicts likely text and does not check facts. I reduce it by giving the model the right documents and telling it to answer only from them, or to say that it does not know. I also show sources and test if each claim is supported.",
+    "points": [
+      "Sounds right, but is false",
+      "Give facts, allow \"I don't know\"",
+      "Check claims against the source"
+    ],
+    "followUps": [
+      {
+        "question": "Can you remove hallucinations completely?",
+        "answer": "No. I can only make them rare and easy to notice. So for risky topics, like money or health, I keep a person in the loop."
+      },
+      {
+        "question": "How would you measure it?",
+        "answer": "I take answers from a test set and split them into single claims. Then I count how many claims the source supports. This score is often called faithfulness."
+      }
+    ]
+  },
+  "sources": [
+    "https://developers.google.com/machine-learning/glossary/generative",
+    "https://arxiv.org/abs/2005.11401",
+    "https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/faithfulness/"
+  ]
+}

@@ -1,0 +1,211 @@
+{
+  "$schema": "../lesson.schema.json",
+  "id": "llms-03-embeddings",
+  "path": "llms",
+  "module": "How LLMs work",
+  "order": 3,
+  "title": "Meaning as numbers",
+  "summary": "Turn text into numbers, so a computer can find things with the same meaning.",
+  "minutes": 5,
+  "analogy": {
+    "title": "Tea stands next to coffee",
+    "text": "In a supermarket, tea stands near coffee. Soap is far away, next to shampoo. Nobody sorted them by letter. They sorted them by use. An embedding does this for text. Every text gets a place. Texts with a similar meaning get places close to each other.",
+    "prop": "map"
+  },
+  "idea": {
+    "title": "A text becomes a list of numbers",
+    "text": "An embedding model turns a text into a long list of numbers. This list is called a vector. Texts with a similar meaning get vectors that point the same way. To compare two, we often use cosine similarity: near 1 means the same direction, near 0 means not related. So a computer can search by meaning."
+  },
+  "visual": {
+    "kind": "meaning-map",
+    "prompt": "Tap a question. See which help pages point in the same direction.",
+    "top": 2,
+    "points": [
+      {
+        "text": "Money back",
+        "at": [
+          0.16,
+          0.95
+        ]
+      },
+      {
+        "text": "Cancel my order",
+        "at": [
+          0.34,
+          0.82
+        ]
+      },
+      {
+        "text": "Late parcel",
+        "at": [
+          0.5,
+          0.68
+        ]
+      },
+      {
+        "text": "Track delivery",
+        "at": [
+          0.62,
+          0.55
+        ]
+      },
+      {
+        "text": "Login fails",
+        "at": [
+          0.9,
+          0.36
+        ]
+      },
+      {
+        "text": "Reset password",
+        "at": [
+          0.84,
+          0.2
+        ]
+      },
+      {
+        "text": "Dark mode",
+        "at": [
+          0.86,
+          0.05
+        ]
+      }
+    ],
+    "queries": [
+      {
+        "text": "I want a refund",
+        "at": [
+          0.2,
+          0.88
+        ],
+        "best": "Money back",
+        "say": "Not one word is the same. The meaning is. Keyword search would miss this page."
+      },
+      {
+        "text": "Where is my package?",
+        "at": [
+          0.55,
+          0.66
+        ],
+        "best": "Late parcel",
+        "say": "Package, parcel and delivery live in the same corner of the map."
+      },
+      {
+        "text": "I can't sign in",
+        "at": [
+          0.93,
+          0.36
+        ],
+        "best": "Login fails",
+        "say": "Sign in and login are different words for the same thing. Their arrows almost touch."
+      }
+    ]
+  },
+  "example": {
+    "title": "Compare two meanings",
+    "code": "from math import sqrt\n\ndef cosine(a, b):\n    dot = sum(x * y for x, y in zip(a, b))\n    size = lambda v: sqrt(sum(x * x for x in v))\n    return dot / (size(a) * size(b))\n\nrefund = [0.9, 0.1, 0.0]\nmoney_back = [0.8, 0.2, 0.1]\npassword = [0.0, 0.2, 0.9]\nprint(round(cosine(refund, money_back), 2))\nprint(round(cosine(refund, password), 2))",
+    "runnable": true,
+    "expectedOutput": "0.98\n0.02",
+    "note": "These vectors are made up and have 3 numbers. Real ones often have hundreds or thousands. The maths is exactly the same."
+  },
+  "exercises": [
+    {
+      "id": "llms-03-embeddings-ex1",
+      "type": "guess-output",
+      "question": "These two arrows point in completely different directions. What prints?",
+      "code": "a = [1, 0]\nb = [0, 1]\nprint(sum(x * y for x, y in zip(a, b)))",
+      "options": [
+        {
+          "text": "0",
+          "correct": true,
+          "why": "1 * 0 is 0, and 0 * 1 is 0. The sum is 0: these two have nothing in common."
+        },
+        {
+          "text": "2",
+          "correct": false,
+          "why": "You added the numbers. The code first multiplies each pair: 1 * 0 and 0 * 1."
+        },
+        {
+          "text": "[0, 0]",
+          "correct": false,
+          "why": "`sum` joins the two results into one number, so no list is left."
+        }
+      ]
+    },
+    {
+      "id": "llms-03-embeddings-ex2",
+      "type": "fix-bug",
+      "question": "This should print the closest page. It prints the wrong one. Which line has the bug?",
+      "code": "scores = {\"Cash back\": 0.97, \"Dark mode\": 0.11}\nbest = min(scores, key=scores.get)\nprint(best)",
+      "brokenLine": 2,
+      "hint": "This line is fine. Look for the place where the best score is picked.",
+      "options": [
+        {
+          "text": "best = max(scores, key=scores.get)",
+          "correct": true,
+          "why": "A higher cosine score means a closer meaning. So we need the biggest one."
+        },
+        {
+          "text": "best = max(scores)",
+          "correct": false,
+          "why": "Without `key`, Python compares the names by letter. \"Dark mode\" comes last in the alphabet, so it wins."
+        },
+        {
+          "text": "best = scores[\"Cash back\"]",
+          "correct": false,
+          "why": "This gives the score 0.97, not the name of the page. And you typed the answer by hand."
+        }
+      ],
+      "expectedOutput": "Cash back"
+    },
+    {
+      "id": "llms-03-embeddings-ex3",
+      "type": "multiple-choice",
+      "question": "You embedded all your documents with model A. Can you embed the questions with model B?",
+      "options": [
+        {
+          "text": "No. Use the same model for both.",
+          "correct": true,
+          "why": "Each model draws its own map. A place on one map means nothing on another map."
+        },
+        {
+          "text": "Yes. Numbers are numbers.",
+          "correct": false,
+          "why": "The numbers only have a meaning inside one model. Mixing two models gives random results."
+        },
+        {
+          "text": "Yes, if both are from the same company.",
+          "correct": false,
+          "why": "Even two models from one company draw different maps. It must be the same model."
+        }
+      ]
+    }
+  ],
+  "atWork": {
+    "title": "Where teams use embeddings",
+    "text": "Search by meaning is the famous use. But teams also use embeddings to find duplicate support tickets, to group reviews by topic, and to suggest similar products. One rule saves a lot of pain: write down which model made the vectors. If you change the model, you must embed everything again."
+  },
+  "interview": {
+    "question": "What is an embedding?",
+    "answer": "An embedding is a list of numbers that stands for the meaning of a text. Texts with a similar meaning get vectors that point in a similar direction, and we often compare them with cosine similarity. This lets us search by meaning, even when the words are different.",
+    "points": [
+      "A list of numbers for the meaning",
+      "Similar meaning, similar direction",
+      "Compared with cosine similarity"
+    ],
+    "followUps": [
+      {
+        "question": "What does cosine similarity measure?",
+        "answer": "It measures the angle between two vectors. Near 1 means the same direction, so a similar meaning. Near 0 means they are not related. The length of the vectors does not matter."
+      },
+      {
+        "question": "What if you change the embedding model?",
+        "answer": "I must embed all the documents again. Vectors from two models cannot be compared, because each model has its own space."
+      }
+    ]
+  },
+  "sources": [
+    "https://developers.google.com/machine-learning/crash-course/embeddings/embedding-space",
+    "https://learn.microsoft.com/en-us/azure/search/hybrid-search-overview"
+  ]
+}

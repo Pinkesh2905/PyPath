@@ -1,0 +1,183 @@
+{
+  "$schema": "../lesson.schema.json",
+  "id": "django-request-03-views",
+  "path": "django",
+  "module": "Request flow",
+  "order": 3,
+  "title": "Every view must answer",
+  "summary": "200, 404 or 500: who sends which?",
+  "minutes": 4,
+  "analogy": {
+    "title": "The clerk at the counter",
+    "text": "You ask for your papers at a counter. The clerk can give them to you. The clerk can say: we do not have them. Both are answers. But if the clerk just stands there in silence, something is broken. A Django view is like this clerk. It must always answer.",
+    "prop": "letter"
+  },
+  "idea": {
+    "title": "Return a response, always",
+    "text": "A view is a function. It takes a request and must return a response, like `HttpResponse(\"Hi\")`. Every response has a status number. 200 means OK. 404 means not found: the view can `raise Http404`. 500 means the server broke. If you forget `return`, Django shows a 500 error."
+  },
+  "visual": {
+    "kind": "sort-bins",
+    "prompt": "What will the browser get? Drop each card in the right box.",
+    "bins": [
+      {
+        "id": "ok",
+        "name": "200 OK"
+      },
+      {
+        "id": "missing",
+        "name": "404 Not found"
+      },
+      {
+        "id": "broken",
+        "name": "500 Error"
+      }
+    ],
+    "items": [
+      {
+        "text": "The view runs `return HttpResponse(\"Hi\")`",
+        "bin": "ok",
+        "why": "The view returned a response. The normal status is 200."
+      },
+      {
+        "text": "No URL pattern fits the address",
+        "bin": "missing",
+        "why": "Django found no view for this address, so it answers 404 for you."
+      },
+      {
+        "text": "The view forgets the word `return`",
+        "bin": "broken",
+        "why": "The view gives back `None`. That is not a response, so Django raises an error."
+      },
+      {
+        "text": "The view runs `raise Http404`",
+        "bin": "missing",
+        "why": "This is how a view says: the page is fine, but this item does not exist."
+      },
+      {
+        "text": "The view tries to do `10 / 0`",
+        "bin": "broken",
+        "why": "Python raises an error and nobody catches it. The user sees a 500 page."
+      },
+      {
+        "text": "The view runs `return JsonResponse({\"ok\": True})`",
+        "bin": "ok",
+        "why": "`JsonResponse` is also a response. It sends data instead of a page."
+      }
+    ]
+  },
+  "example": {
+    "title": "Saying \"we do not have it\"",
+    "code": "BOOKS = {1: \"Dune\", 2: \"Emma\"}\n\ndef book(request, id):\n    if id not in BOOKS:\n        raise Http404(\"No such book\")\n    return HttpResponse(BOOKS[id])\n\nurlpatterns = [path(\"books/<int:id>/\", book)]",
+    "runnable": false,
+    "request": "/books/9/",
+    "expectedOutput": "404 Not Found",
+    "note": "There is no book 9, so the view raises `Http404`. For `/books/1/` the same view answers 200 and Dune."
+  },
+  "exercises": [
+    {
+      "id": "django-request-03-views-ex1",
+      "type": "fix-bug",
+      "question": "This page gives a 500 error. Tap the broken line, then pick a fix.",
+      "code": "def home(request):\n    HttpResponse(\"Welcome\")\n\nurlpatterns = [path(\"\", home)]",
+      "request": "/",
+      "brokenLine": 2,
+      "hint": "This line is fine. Look inside the view: does it give anything back?",
+      "options": [
+        {
+          "text": "    print(\"Welcome\")",
+          "correct": false,
+          "why": "This writes in the terminal. The view still returns nothing, so the browser gets a 500 error."
+        },
+        {
+          "text": "    return \"Welcome\"",
+          "correct": false,
+          "why": "Now it returns something, but it is only text. Django needs a response object."
+        },
+        {
+          "text": "    return HttpResponse(\"Welcome\")",
+          "correct": true,
+          "why": "The response was made before, but it was thrown away. `return` gives it to Django."
+        }
+      ],
+      "expectedOutput": "200 Welcome"
+    },
+    {
+      "id": "django-request-03-views-ex2",
+      "type": "guess-output",
+      "question": "What does the browser get?",
+      "code": "def shop(request):\n    price = 10 / 0\n    return HttpResponse(\"Open\")\n\nurlpatterns = [path(\"shop/\", shop)]",
+      "request": "/shop/",
+      "options": [
+        {
+          "text": "200 Open",
+          "correct": false,
+          "why": "Python stops at `10 / 0`. The line with `return` never runs."
+        },
+        {
+          "text": "500 Internal Server Error",
+          "correct": true,
+          "why": "The view crashed before it could answer. Django turns the error into a 500 response."
+        },
+        {
+          "text": "404 Not Found",
+          "correct": false,
+          "why": "The address does fit a pattern, so the view was found. It broke while it was running."
+        }
+      ]
+    },
+    {
+      "id": "django-request-03-views-ex3",
+      "type": "fill-blank",
+      "question": "The view saved a new book. Which status says: created?",
+      "code": "def add(request):\n    return HttpResponse(\"Saved\", status=___)\n\nurlpatterns = [path(\"add/\", add)]",
+      "request": "/add/",
+      "options": [
+        {
+          "text": "201",
+          "correct": true,
+          "why": "201 means created. APIs often use it after they save something new."
+        },
+        {
+          "text": "200",
+          "correct": false,
+          "why": "200 only means OK. It would work, but it does not say that something new was made."
+        },
+        {
+          "text": "404",
+          "correct": false,
+          "why": "404 means not found. The save worked, so this would confuse everyone."
+        }
+      ],
+      "expectedOutput": "201 Created"
+    }
+  ],
+  "atWork": {
+    "title": "Thin views",
+    "text": "In a young project, everything lands in the view: checks, emails, prices. After a year, one view has 300 lines and nobody wants to test it. So teams keep views thin. The view reads the request, calls a normal function or a model method, and returns a response. The logic can then be tested without any web page."
+  },
+  "interview": {
+    "question": "What must a Django view return?",
+    "answer": "A Django view must return a response object, like `HttpResponse`, `JsonResponse` or the result of `render`. If it returns `None`, Django raises an error and the user sees a 500 page. When an item does not exist, I raise `Http404` so the user gets a 404 page.",
+    "points": [
+      "It must return a response object",
+      "Returning None gives an error",
+      "Http404 for missing items"
+    ],
+    "followUps": [
+      {
+        "question": "When do you use function views and class-based views?",
+        "answer": "I use function views for simple or special pages, because they are easy to read. Class-based views save code for common pages, like lists, details and forms."
+      },
+      {
+        "question": "What does `get_object_or_404` do?",
+        "answer": "It gets one object from the database. If there is none, it raises `Http404`, so the user sees a 404 page and not a server error."
+      }
+    ]
+  },
+  "sources": [
+    "https://docs.djangoproject.com/en/stable/topics/http/views/",
+    "https://docs.djangoproject.com/en/stable/topics/http/views/#the-http404-exception",
+    "https://docs.djangoproject.com/en/stable/ref/request-response/"
+  ]
+}

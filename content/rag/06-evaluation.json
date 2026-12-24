@@ -1,0 +1,170 @@
+{
+  "$schema": "../lesson.schema.json",
+  "id": "rag-06-evaluation",
+  "path": "rag",
+  "module": "Build a RAG system",
+  "order": 6,
+  "title": "Why was the answer wrong?",
+  "summary": "Find out which half of a RAG system failed, and measure each half.",
+  "minutes": 5,
+  "analogy": {
+    "title": "Find the broken part first",
+    "text": "Your bike is slow. Do you buy a new bike? No. You turn the wheel, then you check the chain. Test one part at a time, and you find the problem fast. A RAG system has two parts too: the search and the answer.",
+    "prop": "tool"
+  },
+  "idea": {
+    "title": "Two parts can fail",
+    "text": "Maybe the search failed: the right chunk was not found. Or the answer failed: the chunk was there, but the model ignored it or added something. Test them apart. For search, count how often the right chunk is in the top k. For the answer, measure faithfulness: supported claims divided by all claims."
+  },
+  "visual": {
+    "kind": "sort-bins",
+    "prompt": "Which part failed?",
+    "bins": [
+      {
+        "id": "search",
+        "name": "The search"
+      },
+      {
+        "id": "answer",
+        "name": "The answer"
+      }
+    ],
+    "items": [
+      {
+        "text": "The right page is not in the results.",
+        "bin": "search",
+        "why": "The model never saw it. A better prompt cannot help here."
+      },
+      {
+        "text": "The right page was there. The answer has a wrong date.",
+        "bin": "answer",
+        "why": "The fact was on the table. The model read it badly or added its own."
+      },
+      {
+        "text": "The chunk stops in the middle of the rule.",
+        "bin": "search",
+        "why": "The text was cut badly. Look at your chunks."
+      },
+      {
+        "text": "The results are the rules of another country.",
+        "bin": "search",
+        "why": "Add a filter for the country, so these pages never come."
+      },
+      {
+        "text": "The rule was there, but the model said: I don't know.",
+        "bin": "answer",
+        "why": "The prompt may be too strict, or there is too much noise around the rule."
+      },
+      {
+        "text": "The new price list was never indexed.",
+        "bin": "search",
+        "why": "It cannot be found if it is not in the database. Check this first. It happens a lot."
+      }
+    ]
+  },
+  "example": {
+    "title": "Measure both parts",
+    "code": "tests = [(\"holidays\", \"p4\", [\"p4\", \"p9\"]),\n         (\"parking\", \"p7\", [\"p2\", \"p3\"]),\n         (\"lunch\", \"p1\", [\"p8\", \"p1\"])]\n\nhits = 0\nfor question, right_page, found in tests:\n    hit = right_page in found\n    hits += hit\n    print(question, \"found\" if hit else \"MISSED\")\nprint(\"hit rate\", round(hits / len(tests), 2))\n\nsupported, claims = 3, 4\nprint(\"faithfulness\", supported / claims)",
+    "runnable": true,
+    "expectedOutput": "holidays found\nparking MISSED\nlunch found\nhit rate 0.67\nfaithfulness 0.75",
+    "note": "Two numbers, two parts. If the hit rate is low, fix the search. If faithfulness is low, fix the prompt or the model."
+  },
+  "exercises": [
+    {
+      "id": "rag-06-evaluation-ex1",
+      "type": "guess-output",
+      "question": "Another search score asks: at which place was the right page? What prints?",
+      "code": "found = [\"p8\", \"p1\", \"p5\"]\nplace = found.index(\"p1\") + 1\nprint(1 / place)",
+      "options": [
+        {
+          "text": "0.5",
+          "correct": true,
+          "why": "Place 2 gives 1/2. First place would give 1. This is called reciprocal rank. The average is MRR."
+        },
+        {
+          "text": "1.0",
+          "correct": false,
+          "why": "That is the score for first place. Here \"p8\" is first."
+        },
+        {
+          "text": "2.0",
+          "correct": false,
+          "why": "2 is the place. The score is 1 divided by the place."
+        }
+      ]
+    },
+    {
+      "id": "rag-06-evaluation-ex2",
+      "type": "fill-blank",
+      "question": "An answer has 4 claims. The source supports 2 of them. Fill in the sign for faithfulness.",
+      "code": "supported, claims = 2, 4\nprint(supported ___ claims)",
+      "options": [
+        {
+          "text": "/",
+          "correct": true,
+          "why": "2 of 4 is 0.5. Half of the answer was made up. That is a bad answer."
+        },
+        {
+          "text": "//",
+          "correct": false,
+          "why": "This cuts off everything after the dot, so you get 0. The score would look worse than it is."
+        },
+        {
+          "text": "*",
+          "correct": false,
+          "why": "This gives 8. A share must be between 0 and 1."
+        }
+      ],
+      "expectedOutput": "0.5"
+    },
+    {
+      "id": "rag-06-evaluation-ex3",
+      "type": "multiple-choice",
+      "question": "The hit rate is 95%, but users say that many answers are wrong. Where do you look first?",
+      "options": [
+        {
+          "text": "At the answer: the prompt, the noise, the model",
+          "correct": true,
+          "why": "The search finds the right page. So the problem comes after it."
+        },
+        {
+          "text": "At the chunk size",
+          "correct": false,
+          "why": "That is a search problem, and the search does well. It could play a part, but it is not the first place to look."
+        },
+        {
+          "text": "At the vector database",
+          "correct": false,
+          "why": "It found the right page in 95 of 100 cases. It is doing its job."
+        }
+      ]
+    }
+  ],
+  "atWork": {
+    "title": "Fifty questions beat a hundred opinions",
+    "text": "Before a team tunes anything, someone writes real questions and marks the right page for each. It is boring work, and it is the most useful hour of the project. Now every idea can be tested: new chunk size, hybrid search, reranker. Without this list, people only argue about which answer feels better."
+  },
+  "interview": {
+    "question": "How do you evaluate a RAG system?",
+    "answer": "I test the search and the answer apart. For search, I use questions with a known right page and measure how often it is in the top k. For the answer, I check faithfulness, so how many claims the source supports, and if it really answers the question.",
+    "points": [
+      "Test search and answer apart",
+      "Hit rate: right chunk in top k",
+      "Faithfulness: supported claims / all claims"
+    ],
+    "followUps": [
+      {
+        "question": "A RAG answer is wrong. What do you do first?",
+        "answer": "I look at the chunks that were found. If the right one is missing, I fix the search: indexing, chunks, filters or hybrid search. If it is there, I fix the prompt or the noise."
+      },
+      {
+        "question": "Can an answer be faithful but still wrong?",
+        "answer": "Yes. If the source is old or wrong, a faithful answer repeats the mistake. It can also be true to the source, but not answer the question."
+      }
+    ]
+  },
+  "sources": [
+    "https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/faithfulness/",
+    "https://learn.microsoft.com/en-us/azure/search/vector-search-how-to-chunk-documents"
+  ]
+}

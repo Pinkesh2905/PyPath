@@ -1,0 +1,174 @@
+{
+  "$schema": "../lesson.schema.json",
+  "id": "llms-11-choose",
+  "path": "llms",
+  "module": "LLMs in real apps",
+  "order": 11,
+  "title": "Prompt, RAG or fine-tuning?",
+  "summary": "The most common design question in AI interviews, answered with one simple order.",
+  "minutes": 4,
+  "analogy": {
+    "title": "Three ways to do well in an exam",
+    "text": "You can read the question more carefully. That is prompting. You can bring the book. That is RAG. You can practise for months. That is fine-tuning. If you only miss one fact, do not practise for months. Open the book.",
+    "prop": "book"
+  },
+  "idea": {
+    "title": "Start cheap, add only what you need",
+    "text": "Prompting changes the instructions. RAG adds facts when the question comes, so the facts can change every day. Fine-tuning trains the model again on your examples and changes its weights. It fits a fixed style or a narrow task. It is a poor place for facts that change. Always start with a prompt and an eval."
+  },
+  "visual": {
+    "kind": "sort-bins",
+    "prompt": "What would you try first?",
+    "bins": [
+      {
+        "id": "prompt",
+        "name": "Better prompt"
+      },
+      {
+        "id": "rag",
+        "name": "RAG"
+      },
+      {
+        "id": "tune",
+        "name": "Fine-tuning"
+      }
+    ],
+    "items": [
+      {
+        "text": "The answers are too long.",
+        "bin": "prompt",
+        "why": "Just say how long they should be, and show one example."
+      },
+      {
+        "text": "It must know the prices of today.",
+        "bin": "rag",
+        "why": "Prices change. Look them up when the question comes."
+      },
+      {
+        "text": "It must answer from 5,000 company files and name the page.",
+        "bin": "rag",
+        "why": "Search finds the right page. The model answers from it, and you can show the source."
+      },
+      {
+        "text": "It must answer in French.",
+        "bin": "prompt",
+        "why": "One sentence in the prompt is enough."
+      },
+      {
+        "text": "You have 10,000 solved examples. The best prompt is still not good enough.",
+        "bin": "tune",
+        "why": "A narrow task, many good examples, and the cheap way was tried. Now it makes sense."
+      },
+      {
+        "text": "A small, cheap model must copy one special style, millions of times.",
+        "bin": "tune",
+        "why": "Fine-tuning a small model can replace a long prompt that you pay for on every call."
+      }
+    ]
+  },
+  "example": {
+    "title": "A rule of thumb in code",
+    "code": "def choose(prompt_tried, missing_facts, examples):\n    if not prompt_tried:\n        return \"better prompt\"\n    if missing_facts:\n        return \"RAG\"\n    if examples >= 500:\n        return \"fine-tuning\"\n    return \"collect examples\"\n\nprint(choose(False, True, 0))\nprint(choose(True, True, 0))\nprint(choose(True, False, 2000))",
+    "runnable": true,
+    "expectedOutput": "better prompt\nRAG\nfine-tuning",
+    "note": "This is a rule of thumb, not a law. The number 500 is made up. How many examples you need depends on the task."
+  },
+  "exercises": [
+    {
+      "id": "llms-11-choose-ex1",
+      "type": "guess-output",
+      "question": "A model was trained last month. Then the price changed. What prints?",
+      "code": "shop = {\"price\": 10}\ntrained = dict(shop)\nshop[\"price\"] = 12\nprint(trained[\"price\"], shop[\"price\"])",
+      "options": [
+        {
+          "text": "10 12",
+          "correct": true,
+          "why": "`dict(shop)` makes a copy. The copy keeps the old price, like a trained model. RAG would read the shop again."
+        },
+        {
+          "text": "12 12",
+          "correct": false,
+          "why": "That would be true if both names were on the same dict. But `dict(shop)` made a copy."
+        },
+        {
+          "text": "10 10",
+          "correct": false,
+          "why": "The shop itself did change to 12. Only the copy is old."
+        }
+      ]
+    },
+    {
+      "id": "llms-11-choose-ex2",
+      "type": "fill-blank",
+      "question": "This is the heart of RAG: put the found facts into the prompt. What is missing?",
+      "code": "facts = \"Open until 6.\"\nquestion = \"When do you close?\"\nprint(f\"Facts: {___} Question: {question}\")",
+      "options": [
+        {
+          "text": "facts",
+          "correct": true,
+          "why": "Now the model can read the answer. Its weights did not change at all."
+        },
+        {
+          "text": "question",
+          "correct": false,
+          "why": "Then the question is there twice, and the facts are missing."
+        },
+        {
+          "text": "'facts'",
+          "correct": false,
+          "why": "With quotes it is only the word \"facts\", not the value."
+        }
+      ],
+      "expectedOutput": "Facts: Open until 6. Question: When do you close?"
+    },
+    {
+      "id": "llms-11-choose-ex3",
+      "type": "multiple-choice",
+      "question": "Your boss says: \"Let us fine-tune, so the bot knows our new rules every week.\" What do you say?",
+      "options": [
+        {
+          "text": "RAG fits better: we change a document, not the model",
+          "correct": true,
+          "why": "Changing a file takes a minute. And the bot can show which rule it used."
+        },
+        {
+          "text": "Good idea, we train every week",
+          "correct": false,
+          "why": "This is slow and costs money each week. And a trained model can still mix old and new rules."
+        },
+        {
+          "text": "We cannot do this with AI",
+          "correct": false,
+          "why": "We can. It is a normal job for RAG."
+        }
+      ]
+    }
+  ],
+  "atWork": {
+    "title": "They are not enemies",
+    "text": "Real systems mix them. A support bot can have a clear prompt, use RAG for facts, and run on a small fine-tuned model that knows the style. But teams add these one at a time, and measure after each step. If the eval does not get better, they take the new part out again. Less to run, less to break."
+  },
+  "interview": {
+    "question": "When would you use prompting, RAG or fine-tuning?",
+    "answer": "I start with a good prompt and a small eval, because that is the cheapest step. If the model misses facts, or the facts change often, I add RAG so it can read them at question time. I use fine-tuning when I have many good examples and need a fixed style or a narrow task that prompting cannot reach.",
+    "points": [
+      "Prompt and eval first",
+      "RAG for facts that change",
+      "Fine-tuning for style or narrow tasks"
+    ],
+    "followUps": [
+      {
+        "question": "Why is fine-tuning poor for facts?",
+        "answer": "The facts are mixed into the weights. I cannot easily update one, I cannot show the source, and the model can still make things up."
+      },
+      {
+        "question": "What does fine-tuning change?",
+        "answer": "It trains an existing model a bit more on my examples, so its parameters change. The size of the model stays the same."
+      }
+    ]
+  },
+  "sources": [
+    "https://developers.google.com/machine-learning/crash-course/llm/tuning",
+    "https://arxiv.org/abs/2005.11401"
+  ]
+}

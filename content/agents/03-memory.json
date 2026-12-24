@@ -1,0 +1,174 @@
+{
+  "$schema": "../lesson.schema.json",
+  "id": "agents-03-memory",
+  "path": "agents",
+  "module": "Build an agent",
+  "order": 3,
+  "title": "Memory is what you send again",
+  "summary": "The model forgets everything. Learn how an app makes it look like it remembers.",
+  "minutes": 4,
+  "analogy": {
+    "title": "The doctor and the notes",
+    "text": "Your doctor sees 40 people a day. She cannot remember you. But before you come in, she reads two lines: \"Ana, bad knee, no milk.\" Then she says: \"How is the knee?\" It feels like memory. It is good notes. An AI app does the same.",
+    "prop": "book"
+  },
+  "idea": {
+    "title": "The app remembers, not the model",
+    "text": "Between two calls, the model keeps nothing. Short-term memory is the message history that your app sends again. When it gets too long, the app cuts it or writes a summary. Long-term memory is saved outside, for example in a database. The app searches it and adds only what fits now. Save facts, not everything."
+  },
+  "visual": {
+    "kind": "sort-bins",
+    "prompt": "A user says this in a chat. Where does it go?",
+    "bins": [
+      {
+        "id": "now",
+        "name": "Only this chat"
+      },
+      {
+        "id": "later",
+        "name": "Save for later"
+      },
+      {
+        "id": "never",
+        "name": "Never save"
+      }
+    ],
+    "items": [
+      {
+        "text": "We are talking about order 12.",
+        "bin": "now",
+        "why": "Important now. Next week it is only noise."
+      },
+      {
+        "text": "Please always answer in French.",
+        "bin": "later",
+        "why": "The user will want this next time too."
+      },
+      {
+        "text": "My password is sun123.",
+        "bin": "never",
+        "why": "Secrets do not belong in memory. They can leak in a later answer."
+      },
+      {
+        "text": "Let us take the second idea.",
+        "bin": "now",
+        "why": "Without this chat, nobody knows what the second idea is."
+      },
+      {
+        "text": "I am building a shop with Django.",
+        "bin": "later",
+        "why": "A lasting fact. It makes the next answers better."
+      },
+      {
+        "text": "Here is my bank card number.",
+        "bin": "never",
+        "why": "Do not keep it. Hide it before it reaches a log, too."
+      }
+    ]
+  },
+  "example": {
+    "title": "Keep the rules and the newest",
+    "code": "def trim(chat, limit):\n    rules, rest = chat[0], chat[1:]\n    kept, used = [], len(rules.split())\n    for message in reversed(rest):\n        used += len(message.split())\n        if used > limit:\n            break\n        kept.insert(0, message)\n    return [rules] + kept\n\nchat = [\"Be short.\", \"Hi there my friend\",\n        \"My name is Ana\", \"What is my name?\"]\nprint(trim(chat, limit=10))",
+    "runnable": true,
+    "expectedOutput": "['Be short.', 'My name is Ana', 'What is my name?']",
+    "note": "We count words here. Real apps count tokens. The rules always stay. The oldest message is the first to go."
+  },
+  "exercises": [
+    {
+      "id": "agents-03-memory-ex1",
+      "type": "fill-blank",
+      "question": "Keep the rules and the last two messages. What is missing?",
+      "code": "chat = [\"rules\", \"a\", \"b\", \"c\"]\nprint(chat[:1] + chat[___])",
+      "options": [
+        {
+          "text": "-2:",
+          "correct": true,
+          "why": "`-2:` means: from the second last to the end. So you get \"b\" and \"c\"."
+        },
+        {
+          "text": ":2",
+          "correct": false,
+          "why": "This takes the first two, so \"rules\" comes twice and the new messages are lost."
+        },
+        {
+          "text": "1:",
+          "correct": false,
+          "why": "This keeps every message. Nothing gets shorter."
+        }
+      ],
+      "expectedOutput": "['rules', 'b', 'c']"
+    },
+    {
+      "id": "agents-03-memory-ex2",
+      "type": "guess-output",
+      "question": "The user changes their mind. The app updates the saved fact. What prints?",
+      "code": "memory = {\"language\": \"French\"}\nmemory[\"language\"] = \"Dutch\"\nprint(memory)",
+      "options": [
+        {
+          "text": "{'language': 'Dutch'}",
+          "correct": true,
+          "why": "One key, one truth. If you only add new notes, the old one stays and confuses the model."
+        },
+        {
+          "text": "{'language': 'French'}",
+          "correct": false,
+          "why": "The second line writes a new value for the same key."
+        },
+        {
+          "text": "{'French': 'Dutch'}",
+          "correct": false,
+          "why": "The key is \"language\". Only the value has changed."
+        }
+      ]
+    },
+    {
+      "id": "agents-03-memory-ex3",
+      "type": "multiple-choice",
+      "question": "After 80 messages, the chatbot forgets the name of the user. What is the likely reason?",
+      "options": [
+        {
+          "text": "The first messages were cut to save space",
+          "correct": true,
+          "why": "The name was in an old message. Save it as a fact, and add it to every call."
+        },
+        {
+          "text": "The model got tired",
+          "correct": false,
+          "why": "A model does not get tired. It only sees what you send."
+        },
+        {
+          "text": "The model deleted the name",
+          "correct": false,
+          "why": "It never stored the name. The app sent it, until the app stopped sending it."
+        }
+      ]
+    }
+  ],
+  "atWork": {
+    "title": "Let people see and delete it",
+    "text": "Memory makes an app feel personal, and it can also feel scary. Good products show the saved facts on a page, and let the user change or delete them. In many places, this is also the law. Save the source and the date with each fact, so you know where it came from and when it is too old."
+  },
+  "interview": {
+    "question": "How do you give an AI agent memory?",
+    "answer": "The model itself remembers nothing between calls, so the app does it. Short-term memory is the chat history that I send again, and I trim or summarise it when it gets long. For long-term memory, I save facts in a database and search for the ones that fit the current question.",
+    "points": [
+      "The model itself keeps nothing",
+      "Short: history, trimmed or summarised",
+      "Long: saved facts, searched when needed"
+    ],
+    "followUps": [
+      {
+        "question": "What do you not save?",
+        "answer": "Secrets, payment data and things that matter only for a moment. I ask or tell the user what is saved, and they can delete it."
+      },
+      {
+        "question": "How is long-term memory like RAG?",
+        "answer": "It is nearly the same. The documents are facts about the user. I search them for each question and add only the few that fit to the prompt."
+      }
+    ]
+  },
+  "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/context-windows",
+    "https://www.anthropic.com/engineering/building-effective-agents"
+  ]
+}

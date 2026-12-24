@@ -1,0 +1,176 @@
+{
+  "$schema": "../lesson.schema.json",
+  "id": "rag-04-hybrid",
+  "path": "rag",
+  "module": "Build a RAG system",
+  "order": 4,
+  "title": "Words and meaning together",
+  "summary": "Vector search misses error codes. Keyword search misses other words. Use both.",
+  "minutes": 5,
+  "analogy": {
+    "title": "Two friends who find things",
+    "text": "You look for an old photo. One friend remembers exact words: \"The file has 2019 in its name.\" The other remembers the meaning: \"It was that day at the sea.\" Each one alone can miss it. If both point to the same photo, you can be quite sure.",
+    "prop": "lens"
+  },
+  "idea": {
+    "title": "Join two lists into one",
+    "text": "Vector search finds the same meaning in other words. But it can miss exact things: an error code, a name, a product number. Keyword search, often BM25, is good at those. Hybrid search runs both. Rank fusion (RRF) joins the lists: each list gives a document 1 / (60 + its rank) points. Good in both lists wins."
+  },
+  "visual": {
+    "kind": "rank-fusion",
+    "prompt": "Switch the search. Which one finds all three useful pages?",
+    "query": "Error E42 when I pay",
+    "docs": [
+      {
+        "id": "a",
+        "text": "E42: the card was refused",
+        "useful": true
+      },
+      {
+        "id": "b",
+        "text": "When a payment fails, check these steps",
+        "useful": true
+      },
+      {
+        "id": "c",
+        "text": "My bank says no when I pay",
+        "useful": true
+      },
+      {
+        "id": "d",
+        "text": "E42 was added in version 3",
+        "useful": false
+      },
+      {
+        "id": "e",
+        "text": "Error when printing a page",
+        "useful": false
+      },
+      {
+        "id": "f",
+        "text": "How to pay with a gift card",
+        "useful": false
+      }
+    ],
+    "keyword": [
+      "a",
+      "d",
+      "e",
+      "c",
+      "b"
+    ],
+    "vector": [
+      "b",
+      "c",
+      "f",
+      "a"
+    ],
+    "say": {
+      "keyword": "It finds the code E42. But it also takes pages that only share a word, and misses the payment help.",
+      "vector": "It understands \"payment\". But the page with the exact code is not in the top 3.",
+      "both": "Pages that are good in both lists climb up. The noise falls down."
+    }
+  },
+  "example": {
+    "title": "Rank fusion, line by line",
+    "code": "keyword = [\"E42 fix\", \"Version 3\", \"Card help\"]\nvector = [\"Card help\", \"E42 fix\", \"Bank said no\"]\n\ndef fuse(*lists, k=60):\n    scores = {}\n    for ranking in lists:\n        for rank, doc in enumerate(ranking, start=1):\n            scores[doc] = scores.get(doc, 0) + 1 / (k + rank)\n    return sorted(scores, key=scores.get, reverse=True)\n\nfor doc in fuse(keyword, vector):\n    print(doc)",
+    "runnable": true,
+    "expectedOutput": "E42 fix\nCard help\nVersion 3\nBank said no",
+    "note": "\"E42 fix\" is first and second. \"Card help\" is third and first. Both are in two lists, so they beat the rest."
+  },
+  "exercises": [
+    {
+      "id": "rag-04-hybrid-ex1",
+      "type": "guess-output",
+      "question": "Page a is first in one list. Page b is second in both lists. Who wins?",
+      "code": "a = 1 / (60 + 1)\nb = 1 / (60 + 2) + 1 / (60 + 2)\nprint(\"a\" if a > b else \"b\")",
+      "options": [
+        {
+          "text": "b",
+          "correct": true,
+          "why": "b gets points twice. Being good in both lists beats being the best in only one."
+        },
+        {
+          "text": "a",
+          "correct": false,
+          "why": "a has one time about 0.016. b has nearly the same number two times."
+        }
+      ]
+    },
+    {
+      "id": "rag-04-hybrid-ex2",
+      "type": "fix-bug",
+      "question": "A keyword search should find E42, even if the user types small letters. Which line has the bug?",
+      "code": "query = \"e42\"\ndocs = [\"E42 fix\", \"Card help\"]\nprint([d for d in docs if query in d])",
+      "brokenLine": 3,
+      "hint": "This line is fine. Where are the small and the big letters compared?",
+      "options": [
+        {
+          "text": "print([d for d in docs if query in d.lower()])",
+          "correct": true,
+          "why": "Now both sides use small letters. Real keyword search cleans the text like this too."
+        },
+        {
+          "text": "print([d for d in docs if d in query])",
+          "correct": false,
+          "why": "This asks if the long text is inside the short query. It never is."
+        },
+        {
+          "text": "print([d for d in docs if query.upper])",
+          "correct": false,
+          "why": "Without brackets, `upper` is only a function. It counts as true, so every page is found."
+        }
+      ],
+      "expectedOutput": "['E42 fix']"
+    },
+    {
+      "id": "rag-04-hybrid-ex3",
+      "type": "multiple-choice",
+      "question": "Why does rank fusion use the rank, and not the raw scores?",
+      "options": [
+        {
+          "text": "The two searches use different scales",
+          "correct": true,
+          "why": "A keyword score can be 12.7, and a cosine score is at most 1. You cannot add them in a fair way. Ranks you can."
+        },
+        {
+          "text": "Raw scores are secret",
+          "correct": false,
+          "why": "You can see them. The problem is that they do not mean the same thing."
+        },
+        {
+          "text": "Ranks are always more exact",
+          "correct": false,
+          "why": "A rank throws information away. But it makes two different lists easy to compare."
+        }
+      ]
+    }
+  ],
+  "atWork": {
+    "title": "Codes, names and numbers",
+    "text": "Test your search with the words that people really type: order numbers, error codes, names of people, short product names. Vector search alone is often weak here. Many search products, like Elasticsearch and Azure AI Search, can run both searches and join them with RRF. So you turn it on. You do not have to write it."
+  },
+  "interview": {
+    "question": "What is hybrid search?",
+    "answer": "Hybrid search runs keyword search and vector search for the same question and joins the results. Keyword search is strong for exact words like error codes and names, and vector search is strong for the same meaning in other words. A common way to join them is reciprocal rank fusion, which uses the position in each list and not the raw scores.",
+    "points": [
+      "Keyword plus vector search",
+      "Exact words and similar meaning",
+      "Joined with rank fusion (RRF)"
+    ],
+    "followUps": [
+      {
+        "question": "How does reciprocal rank fusion work?",
+        "answer": "Each list gives a document 1 / (k + rank) points, and k is often 60. The points are added. A document that is good in both lists gets the highest sum."
+      },
+      {
+        "question": "When is keyword search enough?",
+        "answer": "When users search with exact words, like part numbers. It is simple, fast and easy to explain. I would measure first, and add vectors only if they help."
+      }
+    ]
+  },
+  "sources": [
+    "https://www.elastic.co/docs/reference/elasticsearch/rest-apis/reciprocal-rank-fusion",
+    "https://learn.microsoft.com/en-us/azure/search/hybrid-search-overview"
+  ]
+}

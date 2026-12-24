@@ -1,0 +1,196 @@
+{
+  "$schema": "../lesson.schema.json",
+  "id": "django-request-01-journey",
+  "path": "django",
+  "module": "Request flow",
+  "order": 1,
+  "title": "The trip of a web page",
+  "summary": "What happens between a tap and a page.",
+  "minutes": 4,
+  "analogy": {
+    "title": "Ordering at a restaurant",
+    "text": "You give your order to a waiter. The waiter checks which cook makes that dish. The cook takes food from the fridge, cooks it, and puts it on a nice plate. The waiter brings it back to you. Django handles a web page in the same way.",
+    "prop": "letter"
+  },
+  "idea": {
+    "title": "A request goes in, a response comes out",
+    "text": "The browser sends a request, like: show me `/books/5/`. Middleware sees it first. Then the URL patterns pick one view. The view is a Python function. It can read data with a model and fill a template. Then it returns a response, which goes back to the browser."
+  },
+  "visual": {
+    "kind": "journey",
+    "prompt": "Send the request on its trip. Watch what each stop does.",
+    "button": "Send it on",
+    "stops": [
+      {
+        "name": "Browser",
+        "carries": "GET /books/5/",
+        "depth": 0,
+        "say": "You open a book page. The browser sends a request to the server."
+      },
+      {
+        "name": "Middleware",
+        "carries": "request",
+        "depth": 0,
+        "say": "Small helpers look at every request first. For example, they find out who is logged in."
+      },
+      {
+        "name": "URL patterns",
+        "carries": "/books/5/",
+        "depth": 0,
+        "say": "Django finds the first pattern that fits this address. It gives us a view and the number 5."
+      },
+      {
+        "name": "View",
+        "carries": "id = 5",
+        "depth": 0,
+        "say": "Your Python function runs. It decides what to do for this request."
+      },
+      {
+        "name": "Model",
+        "carries": "one book",
+        "depth": 0,
+        "say": "The view asks the model for book 5. The model reads it from the database."
+      },
+      {
+        "name": "Template",
+        "carries": "HTML page",
+        "depth": 0,
+        "say": "The view gives the book to a template. The template puts the title and price into HTML."
+      },
+      {
+        "name": "Middleware again",
+        "carries": "response",
+        "depth": 0,
+        "say": "The response passes through the same helpers on the way out."
+      },
+      {
+        "name": "Browser again",
+        "carries": "200 OK",
+        "depth": 0,
+        "say": "The page arrives. 200 means: everything went well."
+      }
+    ]
+  },
+  "example": {
+    "title": "The smallest Django page",
+    "code": "def book(request, id):\n    title = f\"Book number {id}\"\n    return HttpResponse(title)\n\nurlpatterns = [\n    path(\"books/<int:id>/\", book),\n]",
+    "runnable": false,
+    "request": "/books/5/",
+    "expectedOutput": "200 Book number 5",
+    "note": "The URL pattern picks the view `book` and gives it the number 5. The view returns the page. Small pages do not need a model or a template."
+  },
+  "exercises": [
+    {
+      "id": "django-request-01-journey-ex1",
+      "type": "multiple-choice",
+      "question": "The browser asks for `/books/5/`. Which part decides that the view `book` should answer?",
+      "options": [
+        {
+          "text": "The template",
+          "correct": false,
+          "why": "A template only fills a page with data. The view is already chosen by then."
+        },
+        {
+          "text": "The URL patterns",
+          "correct": true,
+          "why": "Django compares the address with `urlpatterns` and calls the view of the first match."
+        },
+        {
+          "text": "The model",
+          "correct": false,
+          "why": "A model reads and saves data. It does not know anything about web addresses."
+        }
+      ]
+    },
+    {
+      "id": "django-request-01-journey-ex2",
+      "type": "fill-blank",
+      "question": "Fill the blank so the page shows Hi.",
+      "code": "def hello(request):\n    ___\n\nurlpatterns = [path(\"hello/\", hello)]",
+      "request": "/hello/",
+      "options": [
+        {
+          "text": "print(\"Hi\")",
+          "correct": false,
+          "why": "`print` writes in your terminal, not in the browser. The view returns nothing, so Django shows an error."
+        },
+        {
+          "text": "return \"Hi\"",
+          "correct": false,
+          "why": "A plain string is not a response. Django needs a response object, so this gives an error."
+        },
+        {
+          "text": "return HttpResponse(\"Hi\")",
+          "correct": true,
+          "why": "The view returns a response object. Django sends it to the browser."
+        }
+      ],
+      "expectedOutput": "200 Hi"
+    },
+    {
+      "id": "django-request-01-journey-ex3",
+      "type": "arrange-lines",
+      "question": "Arrange the lines to make a page that says Hi Asha.",
+      "request": "/",
+      "lines": [
+        {
+          "text": "def home(request):",
+          "why": "The view starts with `def`. The lines inside it come after."
+        },
+        {
+          "text": "    name = \"Asha\"",
+          "why": "Make `name` before you use it in the text."
+        },
+        {
+          "text": "    text = \"Hi \" + name",
+          "why": "Build `text` after `name`, and before you return it."
+        },
+        {
+          "text": "    return HttpResponse(text)",
+          "why": "`return` is the last line inside the view. Nothing after it would run."
+        },
+        {
+          "text": "urlpatterns = [path(\"\", home)]",
+          "why": "`home` must exist before the URL pattern can use it. So this line is last."
+        }
+      ],
+      "shuffled": [
+        4,
+        2,
+        0,
+        3,
+        1
+      ],
+      "expectedOutput": "200 Hi Asha",
+      "success": "Yes. First the view is made, then the URL pattern points to it."
+    }
+  ],
+  "atWork": {
+    "title": "Where is the slow part?",
+    "text": "A page needs four seconds. A new developer looks at the template. An experienced one follows the trip: is it the middleware, the view, the database or the template? Very often it is the database: one page sends 200 small queries. Tools like Django Debug Toolbar show this. Knowing the trip tells you where to look."
+  },
+  "interview": {
+    "question": "What happens when a browser asks Django for a page?",
+    "answer": "The request first passes through middleware, and then Django checks the URL patterns to pick a view. The view runs the logic, often reads data through a model, and often fills a template. It returns a response, which goes back out through the middleware to the browser.",
+    "points": [
+      "Middleware, URLs, view",
+      "The view can use model and template",
+      "The response goes back through middleware"
+    ],
+    "followUps": [
+      {
+        "question": "What is a QuerySet, and when does it hit the database?",
+        "answer": "A QuerySet describes a query. It is lazy: nothing is sent until I need the data, for example when I loop over it or turn it into a list."
+      },
+      {
+        "question": "What stands between the web server and Django?",
+        "answer": "A server like Gunicorn or Uvicorn. It speaks WSGI or ASGI, turns the raw request into Python data, and calls Django."
+      }
+    ]
+  },
+  "sources": [
+    "https://docs.djangoproject.com/en/stable/topics/http/urls/#how-django-processes-a-request",
+    "https://docs.djangoproject.com/en/stable/topics/http/middleware/",
+    "https://docs.djangoproject.com/en/stable/topics/http/views/"
+  ]
+}

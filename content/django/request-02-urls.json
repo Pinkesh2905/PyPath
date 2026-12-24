@@ -1,0 +1,184 @@
+{
+  "$schema": "../lesson.schema.json",
+  "id": "django-request-02-urls",
+  "path": "django",
+  "module": "Request flow",
+  "order": 2,
+  "title": "First match wins",
+  "summary": "How Django picks a view for an address.",
+  "minutes": 4,
+  "analogy": {
+    "title": "The guard with a list",
+    "text": "A guard at an office has a list of names and rooms. The guard reads from the top. When your name is found, the guard stops reading and sends you to that room. If your name is not on the list, the guard says: sorry, not found.",
+    "prop": "map"
+  },
+  "idea": {
+    "title": "Top to bottom, then stop",
+    "text": "Django reads `urlpatterns` from top to bottom. It stops at the first pattern that fits, and calls that view. It looks only at the path. The part after `?` does not matter here. The method, like GET or POST, does not matter either. If nothing fits, you get a 404 page."
+  },
+  "visual": {
+    "kind": "url-match",
+    "prompt": "You are Django. Tap the first pattern that fits.",
+    "patterns": [
+      {
+        "route": "books/",
+        "view": "all_books"
+      },
+      {
+        "route": "books/new/",
+        "view": "new_book"
+      },
+      {
+        "route": "books/<int:id>/",
+        "view": "one_book"
+      },
+      {
+        "route": "books/<slug:name>/",
+        "view": "by_name"
+      }
+    ],
+    "tries": [
+      {
+        "url": "/books/7/",
+        "match": 2,
+        "gets": "id=7",
+        "say": "7 is a whole number, so `<int:id>` fits. The view gets a real number, not text."
+      },
+      {
+        "url": "/books/new/",
+        "match": 1,
+        "gets": null,
+        "say": "The last pattern fits too, but this one is higher in the list. Django stops here."
+      },
+      {
+        "url": "/books/?page=2",
+        "match": 0,
+        "gets": null,
+        "say": "Django does not look at the part after `?` when it picks a view. The path is just `/books/`."
+      },
+      {
+        "url": "/books/python-tips/",
+        "match": 3,
+        "gets": "name='python-tips'",
+        "say": "It is not a number, so `<int:id>` says no. A slug can have letters, numbers and dashes."
+      },
+      {
+        "url": "/books/7/edit/",
+        "match": null,
+        "gets": null,
+        "say": "The pattern must fit the whole path. The extra `edit/` does not fit any of them."
+      }
+    ]
+  },
+  "example": {
+    "title": "A surprise caused by order",
+    "code": "def by_name(request, name):\n    return HttpResponse(f\"Book: {name}\")\n\ndef new_book(request):\n    return HttpResponse(\"New book form\")\n\nurlpatterns = [\n    path(\"books/<slug:name>/\", by_name),\n    path(\"books/new/\", new_book),\n]",
+    "runnable": false,
+    "request": "/books/new/",
+    "expectedOutput": "200 Book: new",
+    "note": "The word `new` also fits `<slug:name>`, and that pattern is higher. So the form never opens. To fix it, put `books/new/` first."
+  },
+  "exercises": [
+    {
+      "id": "django-request-02-urls-ex1",
+      "type": "guess-output",
+      "question": "What does the page show?",
+      "code": "def page(request, id):\n    return HttpResponse(type(id).__name__)\n\nurlpatterns = [path(\"page/<id>/\", page)]",
+      "request": "/page/5/",
+      "options": [
+        {
+          "text": "200 int",
+          "correct": false,
+          "why": "It would be `int` with `<int:id>`. Here there is no converter, so Django gives text."
+        },
+        {
+          "text": "404 Not Found",
+          "correct": false,
+          "why": "The pattern does fit. `<id>` accepts any text without a slash, and 5 is fine."
+        },
+        {
+          "text": "200 str",
+          "correct": true,
+          "why": "Without a converter, the value is a string. Use `<int:id>` to get a number."
+        }
+      ]
+    },
+    {
+      "id": "django-request-02-urls-ex2",
+      "type": "fix-bug",
+      "question": "This page should show the next number, but it crashes. Tap the line where the URL gives the view text, then fix it.",
+      "code": "def page(request, id):\n    return HttpResponse(f\"Next: {id + 1}\")\n\nurlpatterns = [\n    path(\"page/<id>/\", page),\n]",
+      "request": "/page/5/",
+      "brokenLine": 5,
+      "hint": "Not this line. `id + 1` fails because `id` is text. Look for the place where `id` comes from the address.",
+      "options": [
+        {
+          "text": "    path(\"page/<str:id>/\", page),",
+          "correct": false,
+          "why": "`str` is what you already have. The view still gets text, and text + 1 fails."
+        },
+        {
+          "text": "    path(\"page/<int:id>/\", page),",
+          "correct": true,
+          "why": "Now the view gets the number 5, so `id + 1` is 6. Also, `/page/hello/` now gives a clean 404."
+        },
+        {
+          "text": "    path(\"page/<slug:id>/\", page),",
+          "correct": false,
+          "why": "A slug is text with letters, numbers and dashes. It is still text, so + 1 fails."
+        }
+      ],
+      "expectedOutput": "200 Next: 6"
+    },
+    {
+      "id": "django-request-02-urls-ex3",
+      "type": "multiple-choice",
+      "question": "One user opens `/books/` with GET. Another sends a form to `/books/` with POST. What do the URL patterns do?",
+      "options": [
+        {
+          "text": "They send both to the same view",
+          "correct": true,
+          "why": "URL patterns do not look at the method. Inside the view, you can check `request.method`."
+        },
+        {
+          "text": "They give the POST a 404",
+          "correct": false,
+          "why": "The path is the same, so the same pattern fits. A 404 comes only when no pattern fits."
+        },
+        {
+          "text": "They pick a different view for each",
+          "correct": false,
+          "why": "The patterns see only the path. If you want different work for POST, decide it in the view."
+        }
+      ]
+    }
+  ],
+  "atWork": {
+    "title": "Names, not addresses",
+    "text": "A shop wants to change `/books/5/` to `/shop/books/5/`. If the address is typed into 60 templates, this is a bad day. So teams give each path a name and write `{% url \"book\" 5 %}` or `reverse(\"book\", args=[5])`. Then the address lives in one place. You change one line, and every link is right."
+  },
+  "interview": {
+    "question": "How does Django decide which view handles a URL?",
+    "answer": "Django checks the patterns in `urlpatterns` from top to bottom and stops at the first match. It looks only at the path, not at the query string or the HTTP method. If no pattern matches, the user gets a 404 page.",
+    "points": [
+      "Top to bottom, first match wins",
+      "Only the path counts",
+      "No match gives a 404"
+    ],
+    "followUps": [
+      {
+        "question": "What does `<int:pk>` do?",
+        "answer": "It is a path converter. It matches only a whole number, turns the text into an `int`, and gives it to the view as the argument `pk`."
+      },
+      {
+        "question": "How do big projects keep their URLs in order?",
+        "answer": "Each app has its own `urls.py`, and the main file adds it with `include()`. Names get a namespace, like `shop:book`, so they do not clash."
+      }
+    ]
+  },
+  "sources": [
+    "https://docs.djangoproject.com/en/stable/topics/http/urls/#how-django-processes-a-request",
+    "https://docs.djangoproject.com/en/stable/topics/http/urls/#path-converters",
+    "https://docs.djangoproject.com/en/stable/topics/http/urls/#what-the-urlconf-searches-against"
+  ]
+}

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A name tag on a string: the picture used in the first lesson. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <group android:pivotX="54" android:pivotY="54" android:rotation="-14">
+        <path android:fillColor="#BBA4FF"
+            android:pathData="M34,56 L45,42 L78,42 Q80,42 80,44 L80,68 Q80,70 78,70 L45,70 Z" />
+        <path android:fillColor="#131217" android:pathData="M46,56 m-3.6,0 a3.6,3.6 0,1 1,7.2 0 a3.6,3.6 0,1 1,-7.2 0" />
+        <path android:strokeColor="#F2F0F7" android:strokeWidth="2.6" android:strokeLineCap="round"
+            android:pathData="M46,56 C38,52 30,48 33,40 C35,34 44,36 42,30" />
+        <path android:strokeColor="#1B1038" android:strokeWidth="3.4" android:strokeLineCap="round" android:strokeLineJoin="round"
+            android:pathData="M56,51 L62,56 L56,61 M65,61 L72,61" />
+    </group>
+</vector>

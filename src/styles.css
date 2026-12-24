@@ -1,0 +1,218 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/overpass';
+@import '@fontsource-variable/overpass-mono';
+
+/* A trail at night. Violet is the trail paint. Clay = mutable, stone = immutable. */
+@theme {
+  --font-sans: 'Overpass Variable', system-ui, sans-serif;
+  --font-mono: 'Overpass Mono Variable', ui-monospace, monospace;
+
+  --color-ground: #131217;
+  --color-page: #211f29;
+  --color-well: #18171e;
+  --color-lift: #35323f;
+  --color-far: #1b1921;
+  --color-ink: #f2f0f7;
+  --color-soft: #b8b3c6;
+  --color-line: #827b95;
+  --color-trail: #bba4ff;
+  --color-trail-ink: #1b1038;
+  --color-clay: #d28c68;
+  --color-stone: #a9cbd6;
+  --color-object-ink: #17120f;
+  --color-good: #90d5a6;
+  --color-bad: #ff9f9f;
+  --color-status-ink: #17120f;
+  --color-face: #f7f4ee;
+  --color-face-edge: #f7f4ee;
+  --color-code-string: #a8dbb2;
+  --color-code-number: #f0bd94;
+  --color-code-comment: #958ea8;
+  --color-code-builtin: #9fcbe6;
+
+  --radius-chip: 8px;
+  --radius-well: 12px;
+  --radius-page: 28px;
+  --radius-pill: 999px;
+
+  --ease-settle: cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+:root {
+  color-scheme: dark;
+  caret-color: var(--color-trail);
+  accent-color: var(--color-trail);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background: var(--color-ground);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.5;
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+::selection {
+  background: var(--color-trail);
+  color: var(--color-trail-ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-trail);
+  outline-offset: 3px;
+}
+
+/* Every tappable thing answers the finger at once. */
+button,
+.pressable {
+  touch-action: manipulation;
+  transition:
+    transform 120ms var(--ease-settle),
+    background-color 160ms linear,
+    border-color 160ms linear;
+}
+button:not(:disabled):active {
+  transform: scale(0.97);
+}
+button:disabled {
+  cursor: not-allowed;
+}
+
+/* Swipeable pages */
+.pager {
+  display: flex;
+  gap: 10px;
+  padding-inline: 16px;
+  scroll-padding-inline: 16px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.pager > * {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.page-scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.chips {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+@supports (corner-shape: squircle) {
+  .rounded-page,
+  .rounded-well {
+    corner-shape: squircle;
+  }
+}
+
+/* A luggage tag: pointed end with a hole. */
+.name-tag {
+  clip-path: polygon(14px 0, 100% 0, 100% 100%, 14px 100%, 0 50%);
+}
+
+/* Clay is hand-pressed and uneven. Stone is cut square. */
+.clay {
+  background: var(--color-clay);
+  border-radius: 26px 18px 28px 16px;
+}
+.stone {
+  background: var(--color-stone);
+  border-radius: 4px;
+}
+
+.tok-keyword {
+  color: var(--color-trail);
+}
+.tok-string {
+  color: var(--color-code-string);
+}
+.tok-number {
+  color: var(--color-code-number);
+}
+.tok-comment {
+  color: var(--color-code-comment);
+}
+.tok-builtin {
+  color: var(--color-code-builtin);
+}
+
+input[type='range'] {
+  appearance: none;
+  width: 100%;
+  height: 48px;
+  background: transparent;
+  touch-action: none;
+}
+input[type='range']::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--color-line);
+}
+input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  width: 32px;
+  height: 32px;
+  margin-top: -13px;
+  border-radius: 999px;
+  background: var(--color-trail);
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.appear {
+  animation: appear 220ms var(--ease-settle);
+}
+
+/* Pip blinks now and then. */
+@keyframes blink {
+  0%,
+  96%,
+  100% {
+    transform: none;
+  }
+  98% {
+    transform: scaleY(0.08);
+  }
+}
+.blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink 5s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+  button:not(:disabled):active {
+    transform: none;
+    opacity: 0.8;
+  }
+  .blink {
+    animation: none;
+  }
+}

@@ -1,0 +1,169 @@
+{
+  "$schema": "../lesson.schema.json",
+  "id": "agents-01-tools",
+  "path": "agents",
+  "module": "Build an agent",
+  "order": 1,
+  "title": "The model asks, your code acts",
+  "summary": "How tool calling works, and why the model never runs your function.",
+  "minutes": 5,
+  "analogy": {
+    "title": "The waiter does not cook",
+    "text": "You tell the waiter: \"Soup, please.\" The waiter writes it on a paper and gives it to the kitchen. The kitchen cooks. The waiter brings the plate and says: \"Your soup.\" The model is the waiter. The paper is a tool call. Your code is the kitchen.",
+    "prop": "letter"
+  },
+  "idea": {
+    "title": "A tool call is only an order",
+    "text": "You tell the model which functions exist: the name, what each one does, and which arguments it needs. If one can help, the model answers with a tool call: a name and arguments. It runs nothing itself. Your app checks the order, runs the function, and sends the result back. Then the model writes the answer."
+  },
+  "visual": {
+    "kind": "journey",
+    "prompt": "Follow one question. Who does the work at each stop?",
+    "button": "Next stop",
+    "note": "Simulated. A small example without a real model.",
+    "stops": [
+      {
+        "name": "You",
+        "carries": "Is my box late?",
+        "depth": 0,
+        "say": "The model cannot know this. It has never seen your order."
+      },
+      {
+        "name": "The model",
+        "carries": "question + tool list",
+        "depth": 1,
+        "say": "Your app also sends a list of tools. One of them is `track_box`."
+      },
+      {
+        "name": "Your app",
+        "carries": "track_box(id=77)",
+        "depth": 2,
+        "say": "The model did not track anything. It only wrote an order. Your app checks it: is this box yours?"
+      },
+      {
+        "name": "Your function",
+        "carries": "arrives Friday",
+        "depth": 3,
+        "say": "Your normal Python code asks the database. Here the real work happens."
+      },
+      {
+        "name": "The model again",
+        "carries": "tool result",
+        "depth": 1,
+        "say": "Your app sends the result back. Now the model has a fact."
+      },
+      {
+        "name": "You again",
+        "carries": "It comes on Friday",
+        "depth": 0,
+        "say": "The model turns the fact into a friendly sentence."
+      }
+    ]
+  },
+  "example": {
+    "title": "Run a tool call",
+    "code": "import json\n\ndef weather(city):\n    return f\"18 degrees in {city}\"\n\ntools = {\"weather\": weather}\ncall = '{\"name\": \"weather\", \"args\": {\"city\": \"Oslo\"}}'\n\norder = json.loads(call)  # written by the model\nif order[\"name\"] in tools:\n    result = tools[order[\"name\"]](**order[\"args\"])\n    print(\"send back:\", result)\nelse:\n    print(\"unknown tool\")",
+    "runnable": true,
+    "expectedOutput": "send back: 18 degrees in Oslo",
+    "note": "The dict `tools` is your menu. If the model asks for something that is not on it, nothing runs."
+  },
+  "exercises": [
+    {
+      "id": "agents-01-tools-ex1",
+      "type": "guess-output",
+      "question": "The model sends the arguments as a dict. What prints?",
+      "code": "def add(a, b):\n    return a + b\n\nargs = {\"a\": 2, \"b\": 3}\nprint(add(**args))",
+      "options": [
+        {
+          "text": "5",
+          "correct": true,
+          "why": "Two stars open the dict: it becomes `add(a=2, b=3)`."
+        },
+        {
+          "text": "{'a': 2, 'b': 3}",
+          "correct": false,
+          "why": "The stars open the dict, so the function gets two numbers, not a dict."
+        },
+        {
+          "text": "ab",
+          "correct": false,
+          "why": "\"a\" and \"b\" are the names of the arguments. Their values are 2 and 3."
+        }
+      ]
+    },
+    {
+      "id": "agents-01-tools-ex2",
+      "type": "fix-bug",
+      "question": "The tool should run when it is called. This code crashes. Which line has the bug?",
+      "code": "def now():\n    return \"10:30\"\ntools = {\"now\": now()}\nprint(tools[\"now\"]())",
+      "brokenLine": 3,
+      "hint": "This line is right. Look at what we put into the menu.",
+      "options": [
+        {
+          "text": "tools = {\"now\": now}",
+          "correct": true,
+          "why": "Without brackets, you save the function itself. It runs later, when the model asks for it."
+        },
+        {
+          "text": "tools = {\"now\": \"now\"}",
+          "correct": false,
+          "why": "This saves a word. You cannot call a word."
+        },
+        {
+          "text": "tools = {now(): now}",
+          "correct": false,
+          "why": "Now the key is \"10:30\", so nobody can find the tool by its name."
+        }
+      ],
+      "expectedOutput": "10:30"
+    },
+    {
+      "id": "agents-01-tools-ex3",
+      "type": "multiple-choice",
+      "question": "The model often picks the wrong tool. What do you fix first?",
+      "options": [
+        {
+          "text": "The names and descriptions of the tools",
+          "correct": true,
+          "why": "This text is all the model knows about a tool. Say clearly what it does and when to use it."
+        },
+        {
+          "text": "The code inside the tools",
+          "correct": false,
+          "why": "The model never sees your code. It chooses by the description."
+        },
+        {
+          "text": "Add more tools",
+          "correct": false,
+          "why": "More choices make it harder to choose well."
+        }
+      ]
+    }
+  ],
+  "atWork": {
+    "title": "Start with tools that only read",
+    "text": "A team gives its first agent only tools that read: search, get order, get weather. If the model makes a mistake, nothing breaks. Tools that change things come later: refund, send, delete. These check the user, the amount and the rules in code. A good error text also helps, because the model reads it and can try again."
+  },
+  "interview": {
+    "question": "How does tool calling work?",
+    "answer": "I describe my functions to the model, with a name, a description and the arguments. When it needs one, the model returns a tool call with the name and arguments, but it does not run anything. My app checks the call, runs the function, and sends the result back, so the model can write the answer.",
+    "points": [
+      "I describe the tools",
+      "The model returns name and arguments",
+      "My app checks and runs it"
+    ],
+    "followUps": [
+      {
+        "question": "What if the model sends wrong arguments?",
+        "answer": "I validate them like any user input. If something is wrong, I send a clear error text back, so the model can correct itself. I also limit how often it may try."
+      },
+      {
+        "question": "What makes a good tool?",
+        "answer": "One clear job, a clear name, few arguments, and a description that says when to use it. The result should be short, because it goes back into the context."
+      }
+    ]
+  },
+  "sources": [
+    "https://ai.google.dev/gemini-api/docs/function-calling"
+  ]
+}

@@ -1,0 +1,143 @@
+{
+  "$schema": "../lesson.schema.json",
+  "id": "llms-02-tokens",
+  "path": "llms",
+  "module": "How LLMs work",
+  "order": 2,
+  "title": "Text is cut into tokens",
+  "summary": "Learn what a token is, and why price and limits are counted in tokens.",
+  "minutes": 4,
+  "analogy": {
+    "title": "A house of toy bricks",
+    "text": "A toy shop does not sell a ready house for every idea. It sells bricks. Shapes that people use often come as one big brick. Rare shapes are built from small ones. Tokens are like this. A common word is one token. A rare word is built from several pieces.",
+    "prop": "box"
+  },
+  "idea": {
+    "title": "Models read numbers, not letters",
+    "text": "A tokenizer cuts text into tokens and gives each one a number. The model sees only these numbers. Many tokenizers use byte pair encoding: start with single characters, then join the most common pair, again and again. In English, one token is about 4 characters. Price and length limits are counted in tokens."
+  },
+  "visual": {
+    "kind": "merge-tokens",
+    "prompt": "Join the most common pair. Watch the number of tokens go down.",
+    "words": [
+      "low",
+      "lower",
+      "lowest",
+      "new",
+      "newer",
+      "newest",
+      "slow"
+    ],
+    "merges": 8,
+    "say": {
+      "start": "Every word is cut into single letters. That is a lot of tokens.",
+      "middle": "The pair that stood together most often is now one token. Same text, fewer tokens.",
+      "end": "Common pieces became tokens. A new word like `slowest` can be built from pieces we already have."
+    }
+  },
+  "example": {
+    "title": "Find the most common pair",
+    "code": "from collections import Counter\n\nwords = [list(\"hug\"), list(\"pug\"), list(\"hugs\")]\npairs = Counter()\nfor w in words:\n    pairs.update(zip(w, w[1:]))\na, b = pairs.most_common(1)[0][0]\nprint(\"join\", a + b)\n\ntext = \"Tokens decide the price.\"\nprint(len(text), \"characters\")\nprint(\"about\", round(len(text) / 4), \"tokens\")",
+    "runnable": true,
+    "expectedOutput": "join ug\n24 characters\nabout 6 tokens",
+    "note": "The first part is one real step of byte pair encoding. The second part is only a quick guess. For exact numbers, use the counter of your model provider."
+  },
+  "exercises": [
+    {
+      "id": "llms-02-tokens-ex1",
+      "type": "guess-output",
+      "question": "The model does not see words. It sees these numbers. What prints?",
+      "code": "vocab = {\"un\": 1, \"happy\": 2, \"ness\": 3}\npieces = [\"un\", \"happy\", \"ness\"]\nprint([vocab[p] for p in pieces])",
+      "options": [
+        {
+          "text": "[1, 2, 3]",
+          "correct": true,
+          "why": "Each piece is replaced by its number. This list is what goes into the model."
+        },
+        {
+          "text": "['un', 'happy', 'ness']",
+          "correct": false,
+          "why": "These are the pieces. The code looks up each one in `vocab`, so you get numbers."
+        },
+        {
+          "text": "6",
+          "correct": false,
+          "why": "Nothing is added up here. The list keeps one number for each piece."
+        }
+      ]
+    },
+    {
+      "id": "llms-02-tokens-ex2",
+      "type": "fill-blank",
+      "question": "A text has 8,000 characters. Guess the number of tokens. Which sign is missing?",
+      "code": "characters = 8000\ntokens = characters ___ 4\nprint(int(tokens))",
+      "options": [
+        {
+          "text": "/",
+          "correct": true,
+          "why": "One token is about 4 characters, so 8,000 characters are about 2,000 tokens."
+        },
+        {
+          "text": "*",
+          "correct": false,
+          "why": "This says 32,000 tokens. But a token is bigger than one character, so there must be fewer tokens."
+        },
+        {
+          "text": "-",
+          "correct": false,
+          "why": "Taking away 4 makes no sense here. We ask how many groups of 4 fit in the text."
+        }
+      ],
+      "expectedOutput": "2000"
+    },
+    {
+      "id": "llms-02-tokens-ex3",
+      "type": "multiple-choice",
+      "question": "An LLM is asked: how many letters r are in \"strawberry\"? It is wrong. What is a good reason?",
+      "options": [
+        {
+          "text": "It sees tokens, not single letters",
+          "correct": true,
+          "why": "The word may arrive as two or three numbers. The letters inside are hidden, so counting them is hard."
+        },
+        {
+          "text": "It never saw the word before",
+          "correct": false,
+          "why": "It saw this word many times. The problem is that the letters are hidden inside tokens."
+        },
+        {
+          "text": "It cannot work with English",
+          "correct": false,
+          "why": "English is fine. Counting letters is hard because the text was cut into bigger pieces."
+        }
+      ]
+    }
+  ],
+  "atWork": {
+    "title": "Count before you send",
+    "text": "A team wants to send long contracts to a model. First they count the tokens with the tool from their provider. This tells them two things: does it fit, and what will it cost? They do not trust one rule for all text. Code, tables and other languages can need more tokens than plain English."
+  },
+  "interview": {
+    "question": "What is a token, and why does it matter?",
+    "answer": "A token is a piece of text, often a word or a part of a word, that the model reads as a number. In English, one token is about four characters. It matters because limits, speed and price are all counted in tokens.",
+    "points": [
+      "A word or a piece of a word",
+      "The model sees numbers, not letters",
+      "Price and limits count tokens"
+    ],
+    "followUps": [
+      {
+        "question": "How does byte pair encoding work?",
+        "answer": "It starts with single characters. Then it joins the pair that appears most often, and repeats this many times. Common words become one token, and rare words are built from pieces."
+      },
+      {
+        "question": "What happens with a word the model never saw?",
+        "answer": "It is cut into smaller pieces that the tokenizer knows. With byte-level tokenizers, any text can be built from single bytes, so nothing is unknown."
+      }
+    ]
+  },
+  "sources": [
+    "https://ai.google.dev/gemini-api/docs/tokens",
+    "https://huggingface.co/docs/transformers/tokenizer_summary"
+  ]
+}

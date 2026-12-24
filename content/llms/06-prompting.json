@@ -1,0 +1,184 @@
+{
+  "$schema": "../lesson.schema.json",
+  "id": "llms-06-prompting",
+  "path": "llms",
+  "module": "LLMs in real apps",
+  "order": 6,
+  "title": "A prompt is a clear order",
+  "summary": "Learn the four parts of a prompt that works, and why examples help so much.",
+  "minutes": 4,
+  "analogy": {
+    "title": "The new helper",
+    "text": "You tell a new helper: \"Clean up these papers.\" They throw away an important letter. Next time you say which papers, where they go, and what to keep. You also show one example. The helper did not get smarter. Your words did.",
+    "prop": "letter"
+  },
+  "idea": {
+    "title": "Say it, limit it, show it",
+    "text": "A good prompt has four parts: the task, the context, the rules, and the output format. If the format matters, add a few examples. This is called few-shot prompting. With no examples, it is called zero-shot. Keep your own instructions and the text of the user clearly apart, for example with tags."
+  },
+  "visual": {
+    "kind": "sort-bins",
+    "prompt": "Which part of a prompt is each sentence?",
+    "bins": [
+      {
+        "id": "task",
+        "name": "The task"
+      },
+      {
+        "id": "context",
+        "name": "Context"
+      },
+      {
+        "id": "format",
+        "name": "Output format"
+      }
+    ],
+    "items": [
+      {
+        "text": "Put this email into one group.",
+        "bin": "task",
+        "why": "This says what the model must do."
+      },
+      {
+        "text": "The sender is a customer who pays every month.",
+        "bin": "context",
+        "why": "This is background. It helps the model to choose well."
+      },
+      {
+        "text": "Answer with one word only.",
+        "bin": "format",
+        "why": "This says how the answer must look. Your code can read one word easily."
+      },
+      {
+        "text": "Our shop sells garden tools.",
+        "bin": "context",
+        "why": "The model cannot know this. Without it, the answer may talk about something else."
+      },
+      {
+        "text": "Write a short reply to this review.",
+        "bin": "task",
+        "why": "Write a reply: that is the job."
+      },
+      {
+        "text": "Use exactly three bullet points.",
+        "bin": "format",
+        "why": "It is about the shape of the answer, not about the job."
+      }
+    ]
+  },
+  "example": {
+    "title": "Build a few-shot prompt",
+    "code": "examples = [(\"Where is my box?\", \"delivery\"),\n            (\"I want my money.\", \"refund\")]\n\ndef build(question):\n    lines = [\"Label the message with one word.\"]\n    for text, label in examples:\n        lines.append(f\"Message: {text}\\nLabel: {label}\")\n    lines.append(f\"Message: {question}\\nLabel:\")\n    return \"\\n\".join(lines)\n\nprint(build(\"The box never came.\"))",
+    "runnable": true,
+    "expectedOutput": "Label the message with one word.\nMessage: Where is my box?\nLabel: delivery\nMessage: I want my money.\nLabel: refund\nMessage: The box never came.\nLabel:",
+    "note": "The prompt ends with \"Label:\". The most likely next token is now one of your labels. You use the guessing game for yourself."
+  },
+  "exercises": [
+    {
+      "id": "llms-06-prompting-ex1",
+      "type": "fix-bug",
+      "question": "The prompt should contain the question. It does not. Which line has the bug?",
+      "code": "question = \"Where is my box?\"\nprompt = \"<message>{question}</message>\"\nprint(prompt)",
+      "brokenLine": 2,
+      "hint": "This line works. Look at the place where the question should go into the prompt.",
+      "options": [
+        {
+          "text": "prompt = f\"<message>{question}</message>\"",
+          "correct": true,
+          "why": "The `f` tells Python to put the value in. The tags show the model where the message starts and ends."
+        },
+        {
+          "text": "prompt = \"<message>question</message>\"",
+          "correct": false,
+          "why": "This sends the word \"question\", not the text of the customer."
+        },
+        {
+          "text": "prompt = f\"<message>question</message>\"",
+          "correct": false,
+          "why": "There is an `f`, but no curly brackets. So the word stays a word."
+        }
+      ],
+      "expectedOutput": "<message>Where is my box?</message>"
+    },
+    {
+      "id": "llms-06-prompting-ex2",
+      "type": "arrange-lines",
+      "question": "Chat models get a list of messages. The rules come first. Put the lines in order.",
+      "lines": [
+        {
+          "text": "messages = []",
+          "why": "The list must exist before you can add to it."
+        },
+        {
+          "text": "messages.append(\"system: be short\")",
+          "why": "The system message holds your rules. It goes first."
+        },
+        {
+          "text": "messages.append(\"user: hello\")",
+          "why": "Then comes the message of the user."
+        },
+        {
+          "text": "print(messages)",
+          "why": "Look at the list when it is complete."
+        }
+      ],
+      "shuffled": [
+        1,
+        3,
+        0,
+        2
+      ],
+      "expectedOutput": "['system: be short', 'user: hello']",
+      "success": "Yes. First the rules, then the user. Every call sends this whole list."
+    },
+    {
+      "id": "llms-06-prompting-ex3",
+      "type": "multiple-choice",
+      "question": "The model often answers in the wrong format. What do you try first?",
+      "options": [
+        {
+          "text": "Add two or three good examples to the prompt",
+          "correct": true,
+          "why": "Examples show the format better than long explanations. It is quick and cheap to test."
+        },
+        {
+          "text": "Fine-tune your own model",
+          "correct": false,
+          "why": "This needs a lot of data, time and money. Try the prompt first."
+        },
+        {
+          "text": "Write the rule in capital letters",
+          "correct": false,
+          "why": "Shouting is not a method. A clear example helps more."
+        }
+      ]
+    }
+  ],
+  "atWork": {
+    "title": "Prompts are code",
+    "text": "In a real team, prompts live in Git, next to the code. Every change gets a review and a test run on saved questions. Why? One new sentence can fix one case and break five others. So nobody changes a prompt in production only because it looks better."
+  },
+  "interview": {
+    "question": "How do you write a good prompt?",
+    "answer": "I describe the task, give the needed context, state the rules, and say exactly how the output should look. If the format matters, I add a few examples, which is called few-shot prompting. Then I test every change on a saved set of questions, because one new sentence can break other cases.",
+    "points": [
+      "Task, context, rules, output format",
+      "A few examples: few-shot prompting",
+      "Test every change on saved questions"
+    ],
+    "followUps": [
+      {
+        "question": "What is the difference between zero-shot and few-shot?",
+        "answer": "Zero-shot gives only the instruction. Few-shot also gives a few solved examples, so the model sees the pattern and the format. Few-shot is often better, but it uses more tokens."
+      },
+      {
+        "question": "Does the model learn from the examples?",
+        "answer": "Not for ever. The weights do not change. The examples are only in the context, so I must send them with every call."
+      }
+    ]
+  },
+  "sources": [
+    "https://ai.google.dev/gemini-api/docs/prompting-strategies",
+    "https://developers.google.com/machine-learning/glossary/generative"
+  ]
+}

@@ -1,0 +1,146 @@
+{
+  "$schema": "../lesson.schema.json",
+  "id": "rag-02-chunking",
+  "path": "rag",
+  "module": "Build a RAG system",
+  "order": 2,
+  "title": "Cut the documents well",
+  "summary": "Find a chunk size that keeps an answer whole, without too much noise.",
+  "minutes": 5,
+  "analogy": {
+    "title": "A cookbook on small cards",
+    "text": "You cut a cookbook into cards. If the cards are too small, one card says \"bake for\" and the next says \"20 minutes\". Useless! If one card holds ten recipes, you search it for a long time. The best card holds one full recipe. Chunks are these cards.",
+    "prop": "scissors"
+  },
+  "idea": {
+    "title": "Small enough to find, big enough to help",
+    "text": "Before search, long documents are cut into chunks. Too small: the answer is cut in two. Too big: one chunk holds many topics, so search gets weaker and you pay for noise. Overlap repeats the end of one chunk at the start of the next, so fewer answers are cut. Start with about 500 tokens. Then test."
+  },
+  "visual": {
+    "kind": "chunker",
+    "prompt": "Find a size that keeps the answer whole. Then try the overlap.",
+    "text": "Our shop opens at nine. You can park behind the building. If you bring a product back within thirty days, you get your money back in five working days. Please show us your receipt. We do not take back food. Gift cards work in every shop. On Sunday we are closed, but our web shop is always open. For large orders, please call us first.",
+    "question": "When do I get my money back?",
+    "answer": "within thirty days, you get your money back",
+    "sizes": [
+      6,
+      9,
+      14,
+      20,
+      26,
+      34,
+      65
+    ],
+    "say": {
+      "cut": "The chunk that was found holds only a part of the rule. The model would guess the rest.",
+      "good": "The full rule is in one chunk, with little extra text. This is what you want.",
+      "big": "The answer is there, but so is a lot of other text. You pay for all of it on every question."
+    }
+  },
+  "example": {
+    "title": "A chunker with overlap",
+    "code": "def chunk(words, size, overlap):\n    step = size - overlap\n    last = len(words) - overlap\n    return [words[i:i + size]\n            for i in range(0, last, step)]\n\ntext = \"bring it back within thirty days and get your money back\"\nfor part in chunk(text.split(), size=5, overlap=2):\n    print(\" \".join(part))",
+    "runnable": true,
+    "expectedOutput": "bring it back within thirty\nwithin thirty days and get\nand get your money back",
+    "note": "Look at the end of each line and the start of the next. The same two words are there. That is the overlap."
+  },
+  "exercises": [
+    {
+      "id": "rag-02-chunking-ex1",
+      "type": "guess-output",
+      "question": "Chunks of 5 words, with 1 word overlap. So the step is 4. Where do the chunks start?",
+      "code": "print(list(range(0, 10, 4)))",
+      "options": [
+        {
+          "text": "[0, 4, 8]",
+          "correct": true,
+          "why": "Each chunk starts 4 words later, not 5. So one word is always repeated."
+        },
+        {
+          "text": "[0, 5, 10]",
+          "correct": false,
+          "why": "This is the step without overlap. And `range` never includes its end, 10."
+        },
+        {
+          "text": "[4, 8]",
+          "correct": false,
+          "why": "`range` begins with its first number, so 0 is included."
+        }
+      ]
+    },
+    {
+      "id": "rag-02-chunking-ex2",
+      "type": "fix-bug",
+      "question": "The chunks should share one word. But a word gets lost. Which line has the bug?",
+      "code": "words = \"a b c d e f\".split()\nsize, overlap = 3, 1\nstep = size + overlap\nprint([words[i:i + size] for i in range(0, 5, step)])",
+      "brokenLine": 3,
+      "hint": "This line does its job. Look at how far we jump each time.",
+      "options": [
+        {
+          "text": "step = size - overlap",
+          "correct": true,
+          "why": "Jump less than the size, and the chunks overlap. Jump more, and words fall into the gap."
+        },
+        {
+          "text": "step = size",
+          "correct": false,
+          "why": "Nothing gets lost now, but the chunks do not share a word."
+        },
+        {
+          "text": "step = overlap",
+          "correct": false,
+          "why": "This jumps only 1 word. You get many chunks that are nearly the same."
+        }
+      ],
+      "expectedOutput": "[['a', 'b', 'c'], ['c', 'd', 'e'], ['e', 'f']]"
+    },
+    {
+      "id": "rag-02-chunking-ex3",
+      "type": "multiple-choice",
+      "question": "Search finds the right place, but the model gets only half of the rule. What do you try first?",
+      "options": [
+        {
+          "text": "Bigger chunks, or more overlap",
+          "correct": true,
+          "why": "The rule was cut in two. A bigger chunk or an overlap can keep it whole."
+        },
+        {
+          "text": "A bigger language model",
+          "correct": false,
+          "why": "A better reader cannot read text that is not there."
+        },
+        {
+          "text": "Smaller chunks",
+          "correct": false,
+          "why": "This cuts the rule into even more pieces."
+        }
+      ]
+    }
+  ],
+  "atWork": {
+    "title": "Cut where the text breathes",
+    "text": "A fixed size is a good start. But teams often do better by cutting at headings and paragraphs, because one paragraph is mostly one idea. They also add the title of the document to each chunk. So a chunk that says \"It costs 20 dollars\" still tells you what \"it\" is."
+  },
+  "interview": {
+    "question": "How do you choose a chunk size for RAG?",
+    "answer": "I look for chunks that hold one complete idea: too small cuts the answer, and too big adds noise and cost. I start with about 500 tokens and some overlap, and I cut at headings or paragraphs when the document has them. Then I test a few sizes on real questions and keep the one that finds the right chunk most often.",
+    "points": [
+      "One full idea in each chunk",
+      "Start near 500 tokens, some overlap",
+      "Test sizes on real questions"
+    ],
+    "followUps": [
+      {
+        "question": "What is overlap for?",
+        "answer": "A sentence at the border of two chunks would be cut. With overlap, the end of one chunk is repeated in the next, so the sentence is complete in one of them."
+      },
+      {
+        "question": "What is the cost of overlap?",
+        "answer": "More chunks to store and embed, and sometimes nearly the same text twice in the results. So I keep it small, for example 10 to 25 percent."
+      }
+    ]
+  },
+  "sources": [
+    "https://learn.microsoft.com/en-us/azure/search/vector-search-how-to-chunk-documents"
+  ]
+}

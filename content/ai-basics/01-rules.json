@@ -1,0 +1,169 @@
+{
+  "$schema": "../lesson.schema.json",
+  "id": "ai-basics-01-rules",
+  "path": "ai-basics",
+  "module": "How machines learn",
+  "order": 1,
+  "title": "Rules or examples?",
+  "summary": "When to write code, and when to teach.",
+  "minutes": 4,
+  "analogy": {
+    "title": "Teaching a child about cats",
+    "text": "You do not teach a child with a rule like: four legs, whiskers, long tail. A dog can have those too. You just point: cat, cat, not a cat. After many examples, the child knows. Machine learning works like this. We show examples, not rules.",
+    "prop": "lens"
+  },
+  "idea": {
+    "title": "Let the computer find the pattern",
+    "text": "In normal code, a person writes the rules. In machine learning, we give the computer many examples, and it finds the pattern itself. The result is called a model. The model can then make predictions about new things. Use normal code when the rule is clear. Use a model when the rule is too hard to write."
+  },
+  "visual": {
+    "kind": "sort-bins",
+    "prompt": "Would you write a rule, or learn from examples?",
+    "bins": [
+      {
+        "id": "rule",
+        "name": "Write a rule"
+      },
+      {
+        "id": "learn",
+        "name": "Learn from examples"
+      }
+    ],
+    "items": [
+      {
+        "text": "Add 18% tax to a bill",
+        "bin": "rule",
+        "why": "One line of maths does it, and it is always right. No learning needed."
+      },
+      {
+        "text": "Find cats in photos",
+        "bin": "learn",
+        "why": "Nobody can write exact rules for how a cat looks in pixels. Examples work much better."
+      },
+      {
+        "text": "Check that a password has 8 characters",
+        "bin": "rule",
+        "why": "The rule is clear and short: count the characters."
+      },
+      {
+        "text": "Decide if an email is spam",
+        "bin": "learn",
+        "why": "Spam has many forms and keeps changing. A model can learn from emails that people marked."
+      },
+      {
+        "text": "Sort names from A to Z",
+        "bin": "rule",
+        "why": "The order is fixed. Python already has a rule for it."
+      },
+      {
+        "text": "Guess the price of a used phone",
+        "bin": "learn",
+        "why": "Age, brand and condition mix in a complex way. Old sales are good examples."
+      }
+    ]
+  },
+  "example": {
+    "title": "The smallest kind of learning",
+    "code": "cheap = [20, 30, 40]\ncostly = [80, 90, 100]\n\n# Learn the cut-off from the examples\ncutoff = (max(cheap) + min(costly)) / 2\n\ndef predict(price):\n    return \"costly\" if price > cutoff else \"cheap\"\n\nprint(cutoff)\nprint(predict(75))",
+    "expectedOutput": "60.0\ncostly",
+    "note": "Nobody typed the number 60. The code found it in the examples. Tap Edit, change the prices, and the cut-off changes too.",
+    "runnable": true
+  },
+  "exercises": [
+    {
+      "id": "ai-basics-01-rules-ex1",
+      "type": "guess-output",
+      "question": "The examples are new. What cut-off does it learn?",
+      "code": "cheap = [10, 20]\ncostly = [60, 70]\n\ncutoff = (max(cheap) + min(costly)) / 2\nprint(cutoff)",
+      "options": [
+        {
+          "text": "60.0",
+          "correct": false,
+          "why": "60 was the cut-off for the old examples. New examples give a new answer."
+        },
+        {
+          "text": "40.0",
+          "correct": true,
+          "why": "The highest cheap price is 20 and the lowest costly price is 60. The middle is 40."
+        },
+        {
+          "text": "35.0",
+          "correct": false,
+          "why": "That is the middle of 10 and 60. `max(cheap)` takes the highest cheap price, which is 20."
+        }
+      ]
+    },
+    {
+      "id": "ai-basics-01-rules-ex2",
+      "type": "multiple-choice",
+      "question": "In machine learning, what do we put in, and what do we get out?",
+      "options": [
+        {
+          "text": "Rules in, examples out",
+          "correct": false,
+          "why": "This is backwards. Writing rules by hand is normal programming."
+        },
+        {
+          "text": "A model in, rules out",
+          "correct": false,
+          "why": "The model is the result of learning. We do not have it at the start."
+        },
+        {
+          "text": "Examples in, a model out",
+          "correct": true,
+          "why": "The computer studies the examples and builds a model. The model then makes predictions."
+        }
+      ]
+    },
+    {
+      "id": "ai-basics-01-rules-ex3",
+      "type": "fill-blank",
+      "question": "Learn the spam cut-off from the examples. The output should be 4.0.",
+      "code": "ok_links = [0, 1, 2]\nspam_links = [6, 8]\n\ncutoff = ___\nprint(cutoff)",
+      "options": [
+        {
+          "text": "4",
+          "correct": false,
+          "why": "A person typed this rule. If the examples change, it stays 4. Nothing was learned. It also prints 4, not 4.0."
+        },
+        {
+          "text": "(max(ok_links) + min(spam_links)) / 2",
+          "correct": true,
+          "why": "It takes the middle between 2 and 6. With new examples, it finds a new number."
+        },
+        {
+          "text": "max(ok_links) + min(spam_links)",
+          "correct": false,
+          "why": "This adds 2 and 6 and gives 8. Divide by 2 to get the middle."
+        }
+      ],
+      "expectedOutput": "4.0"
+    }
+  ],
+  "atWork": {
+    "title": "First ask: do we need AI?",
+    "text": "A manager wants \"AI\" to find late invoices. But late means: the date has passed. That is one line of code. It is free, exact and easy to test. A good AI engineer says this aloud. Use a model for things like: is this email angry? No simple rule can answer that well."
+  },
+  "interview": {
+    "question": "What is the difference between machine learning and normal programming?",
+    "answer": "In normal programming, a person writes the rules and the computer follows them. In machine learning, we give the computer examples, and it learns a model that finds the pattern. I would choose machine learning when the rules are too hard to write by hand, like finding spam.",
+    "points": [
+      "Normal code: people write the rules",
+      "ML: the model learns from examples",
+      "ML when rules are too hard"
+    ],
+    "followUps": [
+      {
+        "question": "When would you not use machine learning?",
+        "answer": "When a clear rule exists, when there is little data, or when every mistake is very expensive and must be explained. Simple code is cheaper and easier to test."
+      },
+      {
+        "question": "What is the difference between supervised and unsupervised learning?",
+        "answer": "Supervised learning uses examples with the right answer, like emails marked as spam. Unsupervised learning has no answers. It looks for groups or patterns in the data by itself."
+      }
+    ]
+  },
+  "sources": [
+    "https://developers.google.com/machine-learning/intro-to-ml/what-is-ml"
+  ]
+}

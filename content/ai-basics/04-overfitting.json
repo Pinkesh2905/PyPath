@@ -1,0 +1,192 @@
+{
+  "$schema": "../lesson.schema.json",
+  "id": "ai-basics-04-overfitting",
+  "path": "ai-basics",
+  "module": "How machines learn",
+  "order": 4,
+  "title": "Learning by heart",
+  "summary": "Why a perfect score can be bad news.",
+  "minutes": 4,
+  "analogy": {
+    "title": "The student with old exams",
+    "text": "A student learns all the old exam answers by heart. On the old exam, they get 100%. Then the teacher changes the numbers, and they fail. They remembered the answers, but did not understand the idea. A model can make the same mistake. This is called overfitting.",
+    "prop": "book"
+  },
+  "idea": {
+    "title": "Good on old data, bad on new data",
+    "text": "Overfitting means the model fits its training data too closely. It even learns the noise. It looks great on data it has seen, but it is bad on new data. So we hide some data from it, called the test set. Good on training but bad on the test? It is overfitting."
+  },
+  "visual": {
+    "kind": "fit-curve",
+    "prompt": "Make the error tiny. Then test on new points.",
+    "train": [
+      [
+        0,
+        0.4
+      ],
+      [
+        1.5,
+        3.5
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        4.5,
+        6.6
+      ],
+      [
+        6,
+        5.8
+      ],
+      [
+        7.5,
+        5.3
+      ],
+      [
+        9,
+        2.3
+      ]
+    ],
+    "test": [
+      [
+        0.7,
+        1.7
+      ],
+      [
+        2.2,
+        4.2
+      ],
+      [
+        3.8,
+        5.4
+      ],
+      [
+        5.2,
+        6
+      ],
+      [
+        6.8,
+        5.4
+      ],
+      [
+        8.3,
+        3.8
+      ]
+    ],
+    "maxDegree": 6,
+    "best": 2,
+    "say": {
+      "simple": "Too simple. A straight line misses the shape on both kinds of points. This is underfitting.",
+      "good": "Just right. The error on new points is the lowest here.",
+      "wild": "The error on seen points goes down, but on new points it goes up. This is overfitting."
+    }
+  },
+  "example": {
+    "title": "By heart, or understood?",
+    "code": "seen = {1: 2, 2: 4, 3: 6}\n\ndef by_heart(x):\n    return seen.get(x, 0)\n\ndef understood(x):\n    return 2 * x\n\nfor x in [2, 10]:\n    print(x, by_heart(x), understood(x))",
+    "expectedOutput": "2 4 4\n10 0 20",
+    "note": "Both are right for 2, because it was in the data. For the new number 10, learning by heart fails.",
+    "runnable": true
+  },
+  "exercises": [
+    {
+      "id": "ai-basics-04-overfitting-ex1",
+      "type": "multiple-choice",
+      "question": "A model is right 99% of the time on training data, but only 60% on new data. What is the problem?",
+      "options": [
+        {
+          "text": "Underfitting",
+          "correct": false,
+          "why": "An underfitting model is bad on the training data too. This one is very good there."
+        },
+        {
+          "text": "There is no problem, 99% is great",
+          "correct": false,
+          "why": "Real users bring new data. There the model is right only 60% of the time."
+        },
+        {
+          "text": "Overfitting",
+          "correct": true,
+          "why": "Great on seen data and weak on new data: the model learned the examples by heart."
+        }
+      ]
+    },
+    {
+      "id": "ai-basics-04-overfitting-ex2",
+      "type": "fix-bug",
+      "question": "Test data must be new. The last line shows items that are in both lists, and it should be empty. Fix it.",
+      "code": "data = [1, 2, 3, 4, 5, 6]\ntrain = data[:4]\ntest = data[:2]\nprint(set(train) & set(test))",
+      "brokenLine": 3,
+      "hint": "This line is fine. Look for the line that picks the test data. Did the model already see those items?",
+      "options": [
+        {
+          "text": "test = data[4:]",
+          "correct": true,
+          "why": "Items 5 and 6 are not in the training data. Now the test is fair."
+        },
+        {
+          "text": "test = data[2:]",
+          "correct": false,
+          "why": "Items 3 and 4 are in both lists. The model has seen them, so the test is not fair."
+        },
+        {
+          "text": "test = train",
+          "correct": false,
+          "why": "Now everything in the test was seen before. The score would look too good."
+        }
+      ],
+      "expectedOutput": "set()"
+    },
+    {
+      "id": "ai-basics-04-overfitting-ex3",
+      "type": "multiple-choice",
+      "question": "Which change can help against overfitting?",
+      "options": [
+        {
+          "text": "Make the model more complex",
+          "correct": false,
+          "why": "A more complex model can learn the noise even better. That often makes it worse."
+        },
+        {
+          "text": "Get more varied training data",
+          "correct": true,
+          "why": "With more real variety, it is harder to learn by heart, and the true pattern is clearer."
+        },
+        {
+          "text": "Test only on the training data",
+          "correct": false,
+          "why": "That hides the problem. The score looks great, but new data still fails."
+        }
+      ]
+    }
+  ],
+  "atWork": {
+    "title": "The test set is a sealed letter",
+    "text": "A team tries 50 models and always looks at the test score. In the end they choose the best one. Is it really good? Maybe it was lucky on this one test. So teams use three parts: training data to learn, validation data to choose, and test data that they open only once, at the very end."
+  },
+  "interview": {
+    "question": "What is overfitting, and how do you notice it?",
+    "answer": "Overfitting is when a model fits its training data too closely, even the noise, so it does badly on new data. I notice it by keeping a separate test set and comparing the scores. If training is very good but the test is much worse, I try a simpler model or more varied data.",
+    "points": [
+      "Fits training data too closely",
+      "Good on training, bad on new data",
+      "Compare training and test scores"
+    ],
+    "followUps": [
+      {
+        "question": "What is underfitting?",
+        "answer": "The model is too simple, so it is bad on the training data and on new data. I would use a stronger model, better inputs, or train longer."
+      },
+      {
+        "question": "How can you reduce overfitting?",
+        "answer": "More and more varied data helps most. I can also use a simpler model, stop training earlier, or use regularization, which punishes very large weights."
+      }
+    ]
+  },
+  "sources": [
+    "https://developers.google.com/machine-learning/crash-course/overfitting/overfitting",
+    "https://scikit-learn.org/stable/auto_examples/model_selection/plot_underfitting_overfitting.html"
+  ]
+}

@@ -1,0 +1,209 @@
+{
+  "$schema": "../lesson.schema.json",
+  "id": "llms-01-next-token",
+  "path": "llms",
+  "module": "How LLMs work",
+  "order": 1,
+  "title": "One token at a time",
+  "summary": "See how an LLM writes: it guesses the next piece of text, again and again.",
+  "minutes": 4,
+  "analogy": {
+    "title": "Your phone keyboard, but much bigger",
+    "text": "Type \"See you\" on your phone. The keyboard offers: soon, later, tomorrow. It learned this from text that people wrote. An LLM does the same job, with far more text and a far bigger network. It picks one word, adds it, and guesses again.",
+    "prop": "phone"
+  },
+  "idea": {
+    "title": "Guess, add, repeat",
+    "text": "A large language model (LLM) reads the text so far. It gives a chance to every possible next token. A token is a word or a piece of a word. One token is picked and added to the text. Then the model reads the longer text and guesses again. That is how it writes a whole answer."
+  },
+  "visual": {
+    "kind": "next-token",
+    "prompt": "You are the model. Pick the next token, until the sentence is done.",
+    "start": "The customer asked for",
+    "steps": [
+      [
+        {
+          "text": "a refund",
+          "chance": 62
+        },
+        {
+          "text": "a discount",
+          "chance": 25
+        },
+        {
+          "text": "a sandwich",
+          "chance": 3
+        }
+      ],
+      [
+        {
+          "text": "because",
+          "chance": 71
+        },
+        {
+          "text": "after",
+          "chance": 17
+        },
+        {
+          "text": "although",
+          "chance": 4
+        }
+      ],
+      [
+        {
+          "text": "the",
+          "chance": 66
+        },
+        {
+          "text": "her",
+          "chance": 21
+        },
+        {
+          "text": "every",
+          "chance": 2
+        }
+      ],
+      [
+        {
+          "text": "order",
+          "chance": 48
+        },
+        {
+          "text": "parcel",
+          "chance": 39
+        },
+        {
+          "text": "weather",
+          "chance": 1
+        }
+      ],
+      [
+        {
+          "text": "was late.",
+          "chance": 55
+        },
+        {
+          "text": "was broken.",
+          "chance": 36
+        },
+        {
+          "text": "was purple.",
+          "chance": 1
+        }
+      ]
+    ],
+    "say": "Every pick came from the words before it. Nobody looked up a fact. So a sentence can sound perfect and still be false."
+  },
+  "example": {
+    "title": "A tiny language model",
+    "code": "text = \"the cat sat on the mat the cat ran\"\nwords = text.split()\nfollow = {}\nfor a, b in zip(words, words[1:]):\n    follow.setdefault(a, []).append(b)\n\ndef guess(word):\n    options = follow[word]\n    return max(options, key=options.count)\n\nprint(follow[\"the\"])\nprint(guess(\"the\"))",
+    "runnable": true,
+    "expectedOutput": "['cat', 'mat', 'cat']\ncat",
+    "note": "This toy looks at one word only. A real LLM looks at thousands of tokens and uses a neural network. The job is the same: guess what comes next."
+  },
+  "exercises": [
+    {
+      "id": "llms-01-next-token-ex1",
+      "type": "guess-output",
+      "question": "The model picks the token with the highest chance. What prints?",
+      "code": "chances = {\"soon\": 0.6, \"later\": 0.3, \"never\": 0.1}\nbest = max(chances, key=chances.get)\nprint(best)",
+      "options": [
+        {
+          "text": "soon",
+          "correct": true,
+          "why": "`max` with `key=chances.get` compares the chances, and returns the word with the biggest one."
+        },
+        {
+          "text": "0.6",
+          "correct": false,
+          "why": "0.6 is the biggest chance. But `max` returns the key of the dict, so you get the word."
+        },
+        {
+          "text": "never",
+          "correct": false,
+          "why": "Never has the smallest chance. That would be `min`."
+        }
+      ]
+    },
+    {
+      "id": "llms-01-next-token-ex2",
+      "type": "arrange-lines",
+      "question": "Put the writing loop in order. It should print a full sentence.",
+      "lines": [
+        {
+          "text": "text = [\"I\"]",
+          "why": "First we need a start: this is the prompt."
+        },
+        {
+          "text": "for token in [\"like\", \"tea\"]:",
+          "why": "The loop makes one new token each time."
+        },
+        {
+          "text": "    text.append(token)",
+          "why": "Inside the loop, the new token joins the text."
+        },
+        {
+          "text": "print(\" \".join(text))",
+          "why": "At the end, print the whole text."
+        }
+      ],
+      "shuffled": [
+        2,
+        0,
+        3,
+        1
+      ],
+      "expectedOutput": "I like tea",
+      "success": "Yes. Start with a prompt, add one token at a time, and stop at the end."
+    },
+    {
+      "id": "llms-01-next-token-ex3",
+      "type": "multiple-choice",
+      "question": "An LLM writes a confident sentence with a wrong date. Why can this happen?",
+      "options": [
+        {
+          "text": "It picks likely text. It does not look up facts.",
+          "correct": true,
+          "why": "Right. A date that sounds normal in that sentence gets a high chance, even when it is wrong."
+        },
+        {
+          "text": "It wants to trick you.",
+          "correct": false,
+          "why": "A model has no plan to trick anyone. It only gives chances to the next token."
+        },
+        {
+          "text": "It was not connected to the internet, so it stopped.",
+          "correct": false,
+          "why": "It did not stop. Without a source, it still writes the most likely text. That is the danger."
+        }
+      ]
+    }
+  ],
+  "atWork": {
+    "title": "Why the words appear one by one",
+    "text": "Chat apps show an answer word by word. This is not decoration: the model really makes one token after another. Teams send each token to the screen at once. This is called streaming. The total time is the same, but the wait feels much shorter. They also set a maximum length, because every extra token costs time and money."
+  },
+  "interview": {
+    "question": "How does a large language model write text?",
+    "answer": "An LLM reads the text so far and gives a probability to every possible next token. One token is picked and added, and the model runs again on the longer text until it stops. It predicts likely text and does not look up facts, so it can sound sure and still be wrong.",
+    "points": [
+      "It gives chances to the next token",
+      "One token is added, then it repeats",
+      "Likely text is not always true"
+    ],
+    "followUps": [
+      {
+        "question": "How does the model know when to stop?",
+        "answer": "It can pick a special end token that means: I am done. It also stops when it reaches the maximum number of tokens that we set."
+      },
+      {
+        "question": "Why do chat apps stream the answer?",
+        "answer": "The tokens are made one by one, so we can show each one at once. The full answer takes the same time, but the user sees the first words much sooner."
+      }
+    ]
+  },
+  "sources": [
+    "https://developers.google.com/machine-learning/crash-course/llm/transformers",
+    "https://huggingface.co/docs/transformers/generation_strategies"
+  ]
+}

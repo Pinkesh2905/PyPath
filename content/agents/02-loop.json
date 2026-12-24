@@ -1,0 +1,181 @@
+{
+  "$schema": "../lesson.schema.json",
+  "id": "agents-02-loop",
+  "path": "agents",
+  "module": "Build an agent",
+  "order": 2,
+  "title": "Think, act, look, repeat",
+  "summary": "Build the loop that every agent has, and the limit that every loop needs.",
+  "minutes": 5,
+  "analogy": {
+    "title": "Repair a lamp",
+    "text": "The lamp is dark. You think: maybe the bulb? You change it. You look: still dark. You think again: maybe the plug? You push it in. You look: light! Nobody gave you a list of steps. Each look told you what to do next. An agent works like this.",
+    "prop": "tool"
+  },
+  "idea": {
+    "title": "An LLM in a loop with tools",
+    "text": "An agent decides on a step, your code runs the tool, and the result goes back to the model. This repeats until the job is done. The model chooses the way, so an agent is flexible. But it is also slower, costs more, and small mistakes can grow. So always set a limit on the number of steps."
+  },
+  "visual": {
+    "kind": "journey",
+    "prompt": "Be the agent. Step through the loop until the task is done.",
+    "button": "Next step",
+    "note": "Simulated. The weather is made up.",
+    "stops": [
+      {
+        "name": "The task",
+        "carries": "Oslo warmer than Rome?",
+        "depth": 0,
+        "say": "One question. But it needs two facts."
+      },
+      {
+        "name": "Think",
+        "carries": "I need two temperatures",
+        "depth": 1,
+        "say": "The model makes a small plan."
+      },
+      {
+        "name": "Act",
+        "carries": "weather(Oslo)",
+        "depth": 2,
+        "say": "It asks for a tool. Your code runs it."
+      },
+      {
+        "name": "Look",
+        "carries": "18 degrees",
+        "depth": 1,
+        "say": "The result goes back into the context. One fact is still missing."
+      },
+      {
+        "name": "Act again",
+        "carries": "weather(Rome)",
+        "depth": 2,
+        "say": "Same tool, other city. Nobody wrote this step before. The model chose it."
+      },
+      {
+        "name": "Look again",
+        "carries": "24 degrees",
+        "depth": 1,
+        "say": "Now both facts are there."
+      },
+      {
+        "name": "Done",
+        "carries": "No, Rome is warmer",
+        "depth": 0,
+        "say": "The model sees that the job is done, and it stops."
+      }
+    ]
+  },
+  "example": {
+    "title": "A small agent loop",
+    "code": "def fake_model(notes):  # picks the next step\n    for city in [\"Oslo\", \"Rome\"]:\n        if city not in notes:\n            return \"look\", city\n    return \"done\", max(notes, key=notes.get)\n\ndegrees, notes = {\"Oslo\": 18, \"Rome\": 24}, {}\nfor step in range(1, 6):  # the limit\n    action, value = fake_model(notes)\n    print(step, action, value)\n    if action == \"done\":\n        break\n    notes[value] = degrees[value]",
+    "runnable": true,
+    "expectedOutput": "1 look Oslo\n2 look Rome\n3 done Rome",
+    "note": "Our fake model uses an `if`. In a real agent, an LLM reads the notes and picks the next step. The loop around it is the same."
+  },
+  "exercises": [
+    {
+      "id": "agents-02-loop-ex1",
+      "type": "guess-output",
+      "question": "This agent never finds its answer. But there is a limit. What prints?",
+      "code": "steps = 0\nfound = False\nwhile not found and steps < 3:\n    steps += 1\nprint(steps)",
+      "options": [
+        {
+          "text": "3",
+          "correct": true,
+          "why": "After three steps, `steps < 3` is false, so the loop ends. Without it, the loop would run and cost money for ever."
+        },
+        {
+          "text": "2",
+          "correct": false,
+          "why": "When `steps` is 2, the check still passes, so there is one more round."
+        },
+        {
+          "text": "0",
+          "correct": false,
+          "why": "The loop starts, because nothing is found yet and 0 is less than 3."
+        }
+      ]
+    },
+    {
+      "id": "agents-02-loop-ex2",
+      "type": "arrange-lines",
+      "question": "Run two tools and collect the results. Put the lines in order.",
+      "lines": [
+        {
+          "text": "notes = []",
+          "why": "The agent needs a place for its results."
+        },
+        {
+          "text": "for tool in [\"search\", \"read\"]:",
+          "why": "One step for each tool."
+        },
+        {
+          "text": "    notes.append(tool + \" ok\")",
+          "why": "Act, then write down what came back."
+        },
+        {
+          "text": "print(notes)",
+          "why": "At the end, look at all the notes."
+        }
+      ],
+      "shuffled": [
+        1,
+        2,
+        3,
+        0
+      ],
+      "expectedOutput": "['search ok', 'read ok']",
+      "success": "Yes. An agent is a loop plus notes. The rest is choosing the next step."
+    },
+    {
+      "id": "agents-02-loop-ex3",
+      "type": "multiple-choice",
+      "question": "The job is always the same: read a file, translate it, send it. Do you need an agent?",
+      "options": [
+        {
+          "text": "No. A fixed list of steps is better.",
+          "correct": true,
+          "why": "You know the way already. Fixed steps are cheaper, faster and easier to test. This is called a workflow."
+        },
+        {
+          "text": "Yes. Agents are more modern.",
+          "correct": false,
+          "why": "Modern is not a reason. An agent can take a wrong turn on a road that you know."
+        },
+        {
+          "text": "Yes. Only agents can use an LLM.",
+          "correct": false,
+          "why": "A workflow can use an LLM too, for example for the translation step."
+        }
+      ]
+    }
+  ],
+  "atWork": {
+    "title": "Boring is good",
+    "text": "Many teams say \"agent\" when a simple workflow would do. A good engineer asks: do I know the steps before? Then write them in code. Is the way different each time? Then an agent makes sense. Either way, save every step in a log: the thought, the tool, the result. Without it, you cannot find out why something went wrong."
+  },
+  "interview": {
+    "question": "What is an AI agent?",
+    "answer": "An agent is an LLM that works in a loop with tools: it decides on a step, my code runs the tool, and it reads the result and decides again. A workflow has fixed steps in code, but an agent chooses its own way. I use an agent only when the steps are not known before, and I always set a step limit.",
+    "points": [
+      "An LLM in a loop with tools",
+      "Workflow: fixed steps. Agent: chooses.",
+      "Always a step limit"
+    ],
+    "followUps": [
+      {
+        "question": "How do you stop an agent that runs in circles?",
+        "answer": "I limit the steps, the time and the cost. I also check if it repeats the same tool call. When a limit is reached, it stops and says what it has done so far."
+      },
+      {
+        "question": "What is ReAct?",
+        "answer": "ReAct is a pattern from a research paper: the model mixes reasoning and acting. It writes a thought, takes an action, reads the result, and thinks again."
+      }
+    ]
+  },
+  "sources": [
+    "https://www.anthropic.com/engineering/building-effective-agents",
+    "https://arxiv.org/abs/2210.03629"
+  ]
+}

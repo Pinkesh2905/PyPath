@@ -1,0 +1,159 @@
+{
+  "$schema": "../lesson.schema.json",
+  "id": "python-basics-03-is-equals",
+  "path": "python",
+  "module": "Basics",
+  "order": 3,
+  "title": "== or is?",
+  "summary": "Same value and same object are two different questions.",
+  "minutes": 4,
+  "analogy": {
+    "title": "Two copies of one book",
+    "text": "You and a friend both buy the same book. Every page has the same words, so the books are equal. But they are two books. If you write in yours, your friend's book stays clean. \"Same words?\" and \"same book?\" are different questions.",
+    "prop": "lens"
+  },
+  "idea": {
+    "title": "`==` checks value, `is` checks identity",
+    "text": "Use `==` to ask: do these two objects have the same value? Use `is` to ask: are these two names on the very same object? Two lists can be equal but still be two objects. In real code, use `==` almost always. Use `is` mainly for `None`, like: `if user is None`."
+  },
+  "visual": {
+    "kind": "same-or-equal",
+    "prompt": "Drag the tags `a` and `b` onto any object. Watch both answers.",
+    "objects": [
+      {
+        "id": "left",
+        "type": "list",
+        "value": "[1, 2]"
+      },
+      {
+        "id": "middle",
+        "type": "list",
+        "value": "[1, 2]"
+      },
+      {
+        "id": "right",
+        "type": "list",
+        "value": "[7]"
+      }
+    ],
+    "start": {
+      "a": "left",
+      "b": "middle"
+    },
+    "say": {
+      "sameObject": "Both tags are on one object. So it is the same object, and the value is equal too.",
+      "equalOnly": "The values match, but these are two separate lists. Equal, not the same.",
+      "different": "Different objects with different values. Both answers are `False`."
+    }
+  },
+  "example": {
+    "title": "Equal, but not the same",
+    "code": "a = [1, 2]\nb = [1, 2]\nc = a\n\nprint(a == b)\nprint(a is b)\nprint(a is c)\n\nuser = None\nprint(user is None)",
+    "runnable": true,
+    "expectedOutput": "True\nFalse\nTrue\nTrue",
+    "note": "There is only one `None` object in Python. That is why `user is None` is the normal way to check it."
+  },
+  "exercises": [
+    {
+      "id": "python-basics-03-ex1",
+      "type": "guess-output",
+      "question": "What does this print?",
+      "code": "x = [5]\ny = [5]\nprint(x == y, x is y)",
+      "options": [
+        {
+          "text": "True True",
+          "correct": false,
+          "why": "The values are equal, so the first is `True`. But `[5]` was written twice, so Python made two lists. `is` gives `False`."
+        },
+        {
+          "text": "False False",
+          "correct": false,
+          "why": "`==` compares the values inside. Both lists hold 5, so the first answer is `True`."
+        },
+        {
+          "text": "True False",
+          "correct": true,
+          "why": "Same value, so `==` is `True`. Two separate lists, so `is` gives `False`."
+        }
+      ]
+    },
+    {
+      "id": "python-basics-03-ex2",
+      "type": "fill-blank",
+      "question": "Fill the blank to check for `None` in the recommended way.",
+      "code": "def greet(name=None):\n    if ___:\n        return \"Hello, friend\"\n    return \"Hello, \" + name\n\nprint(greet())\nprint(greet(\"Asha\"))",
+      "options": [
+        {
+          "text": "name is None",
+          "correct": true,
+          "why": "There is only one `None` object, so `is None` is a clear and safe check. Python's style guide recommends it."
+        },
+        {
+          "text": "name = None",
+          "correct": false,
+          "why": "One equal sign gives a value. It does not compare, so Python shows a `SyntaxError` inside an `if`."
+        },
+        {
+          "text": "name is not None",
+          "correct": false,
+          "why": "This is the opposite check. A real name would get \"Hello, friend\", and `None` would crash when added to a string."
+        }
+      ],
+      "expectedOutput": "Hello, friend\nHello, Asha"
+    },
+    {
+      "id": "python-basics-03-ex3",
+      "type": "fix-bug",
+      "question": "The two carts hold the same items, but it prints `No`. Tap the broken line, then pick a fix.",
+      "code": "cart = [\"tea\", \"rice\"]\nsaved = [\"tea\", \"rice\"]\nif cart is saved:\n    print(\"Same items\")\nelse:\n    print(\"No\")",
+      "brokenLine": 3,
+      "hint": "This line is fine. Look for the line that compares the two carts.",
+      "options": [
+        {
+          "text": "if cart = saved:",
+          "correct": false,
+          "why": "One equal sign is for giving a value. Inside an `if`, Python shows a `SyntaxError`."
+        },
+        {
+          "text": "if cart == saved:",
+          "correct": true,
+          "why": "We care about the items inside, so we compare values with `==`."
+        },
+        {
+          "text": "if saved is cart:",
+          "correct": false,
+          "why": "Swapping the sides changes nothing. `is` still asks about the same object, and these are two lists."
+        }
+      ],
+      "expectedOutput": "Same items"
+    }
+  ],
+  "atWork": {
+    "title": "The strange small numbers",
+    "text": "A developer writes `if count is 5` and the test passes. With `is 500` it can fail. Why? Python often keeps small numbers ready and uses the same object again. This is a detail of Python, not a promise. New versions show a warning for it. Code review rule: `is` for `None`, `==` for values."
+  },
+  "interview": {
+    "question": "What is the difference between `==` and `is` in Python?",
+    "answer": "The `==` operator checks if two objects have the same value, and `is` checks if two names point to the very same object. For example, two separate lists with the same items are equal, but they are not the same object. In practice I use `==` for values, and I use `is` mainly for checking `None`.",
+    "points": [
+      "== compares the values",
+      "is: the very same object",
+      "Use is for None"
+    ],
+    "followUps": [
+      {
+        "question": "Why do we write `is None` and not `== None`?",
+        "answer": "There is only one `None` object, so `is` is exact and fast. A class can change what `==` does, and then `== None` can give a wrong answer."
+      },
+      {
+        "question": "What does `==` do for my own class?",
+        "answer": "Without extra code, it acts like `is`. I can write an `__eq__` method to compare the values. A dataclass writes this method for me."
+      }
+    ]
+  },
+  "sources": [
+    "https://docs.python.org/3/reference/expressions.html#value-comparisons",
+    "https://docs.python.org/3/reference/expressions.html#is-not",
+    "https://peps.python.org/pep-0008/#programming-recommendations"
+  ]
+}

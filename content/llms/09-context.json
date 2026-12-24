@@ -1,0 +1,143 @@
+{
+  "$schema": "../lesson.schema.json",
+  "id": "llms-09-context",
+  "path": "llms",
+  "module": "LLMs in real apps",
+  "order": 9,
+  "title": "The context window is a desk",
+  "summary": "What the model can see, why it forgets, and what every message really costs.",
+  "minutes": 5,
+  "analogy": {
+    "title": "A desk with limited space",
+    "text": "You work at a desk. You can use only the papers that lie on it. When the desk is full, something must go. And every evening, the cleaner takes everything away. Next morning you must put all the papers back. That is how a model works.",
+    "prop": "book"
+  },
+  "idea": {
+    "title": "It sees only what you send",
+    "text": "The context window is all the text a model can use for one answer: rules, history, documents, the question, and the answer itself. It is counted in tokens. The model keeps nothing between two calls. Your app sends the history again each time. More text costs more. And facts in the middle are easier to miss."
+  },
+  "visual": {
+    "kind": "token-bill",
+    "prompt": "You pay the bill. Move the sliders. What makes it grow fastest?",
+    "inPrice": 1,
+    "outPrice": 5,
+    "start": {
+      "calls": 1000,
+      "input": 2000,
+      "output": 300
+    },
+    "max": {
+      "calls": 20000,
+      "input": 20000,
+      "output": 2000
+    },
+    "say": "Rules, history and documents go in with every question. So a long input is paid again and again. One output token often costs more than one input token."
+  },
+  "example": {
+    "title": "A chat gets more expensive",
+    "code": "history = 0\ntotal = 0\nfor turn in range(1, 6):\n    history += 100  # your question\n    total += history  # all of it is sent\n    print(\"turn\", turn, \"sent\", history)\n    history += 200  # the answer\nprint(\"total sent\", total)",
+    "runnable": true,
+    "expectedOutput": "turn 1 sent 100\nturn 2 sent 400\nturn 3 sent 700\nturn 4 sent 1000\nturn 5 sent 1300\ntotal sent 3500",
+    "note": "You typed 5 questions with 100 tokens each. That is 500 tokens. But your app sent 7 times more, because it sent the old messages again."
+  },
+  "exercises": [
+    {
+      "id": "llms-09-context-ex1",
+      "type": "fill-blank",
+      "question": "The chat is too long. Keep only the last 3 messages. What is missing?",
+      "code": "chat = [\"a\", \"b\", \"c\", \"d\", \"e\"]\nkeep = 3\nprint(chat[___])",
+      "options": [
+        {
+          "text": "-keep:",
+          "correct": true,
+          "why": "A minus counts from the end. So this takes the last three messages."
+        },
+        {
+          "text": ":keep",
+          "correct": false,
+          "why": "This keeps the first three. The newest messages are usually more useful."
+        },
+        {
+          "text": "keep:",
+          "correct": false,
+          "why": "This drops the first three and leaves only two."
+        }
+      ],
+      "expectedOutput": "['c', 'd', 'e']"
+    },
+    {
+      "id": "llms-09-context-ex2",
+      "type": "guess-output",
+      "question": "Input costs 2 dollars for 1 million tokens. You send half a million. What prints?",
+      "code": "price = 2\ntokens = 500_000\nprint(tokens / 1_000_000 * price)",
+      "options": [
+        {
+          "text": "1.0",
+          "correct": true,
+          "why": "Half a million is 0.5 of a million, and 0.5 * 2 is 1 dollar."
+        },
+        {
+          "text": "2",
+          "correct": false,
+          "why": "2 is the price for a full million. You sent only half."
+        },
+        {
+          "text": "1000000.0",
+          "correct": false,
+          "why": "The code divides by one million first, so the number gets small."
+        }
+      ]
+    },
+    {
+      "id": "llms-09-context-ex3",
+      "type": "multiple-choice",
+      "question": "You have 40 documents. Only two of them help with this question. What do you send?",
+      "options": [
+        {
+          "text": "Only the two that help",
+          "correct": true,
+          "why": "Less noise, less cost. And the model cannot miss the fact in a big pile."
+        },
+        {
+          "text": "All 40. The window is big enough.",
+          "correct": false,
+          "why": "It may fit. But you pay for all of it, and models can miss facts in the middle of a long text."
+        },
+        {
+          "text": "None. The model knows them already.",
+          "correct": false,
+          "why": "It never saw your documents. It would guess."
+        }
+      ]
+    }
+  ],
+  "atWork": {
+    "title": "Put the part that never changes first",
+    "text": "Many calls start with the same long rules. Some providers can save this first part and charge much less when it comes again. This is called prompt caching. It works only if the start is exactly the same. So teams put fixed rules and documents first, and the new question last."
+  },
+  "interview": {
+    "question": "What is a context window?",
+    "answer": "The context window is the maximum amount of text, counted in tokens, that a model can use for one answer, and it includes the answer itself. The model remembers nothing between calls, so the app sends the history again every time. I keep the context short and relevant, because more tokens cost more and facts in the middle can be missed.",
+    "points": [
+      "All text for one answer, in tokens",
+      "No memory between calls",
+      "Short and relevant is better"
+    ],
+    "followUps": [
+      {
+        "question": "What do you do when a chat gets too long?",
+        "answer": "I keep the rules and the last messages, and I replace the older part with a short summary. Important facts I save outside and add again when they are needed."
+      },
+      {
+        "question": "What does \"lost in the middle\" mean?",
+        "answer": "A study found that models often use facts at the start or the end of a long context better than facts in the middle. So I put the most important text first or last."
+      }
+    ]
+  },
+  "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/context-windows",
+    "https://arxiv.org/abs/2307.03172",
+    "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+    "https://ai.google.dev/gemini-api/docs/tokens"
+  ]
+}
