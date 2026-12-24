@@ -15,3 +15,6 @@ releases/
 
 # Secrets
 .env*
+
+# Private notes for the AI coding assistant. They stay on the laptop.
+CLAUDE.md
