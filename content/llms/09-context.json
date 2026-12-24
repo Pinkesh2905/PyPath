@@ -16,6 +16,55 @@
     "title": "It sees only what you send",
     "text": "The context window is all the text a model can use for one answer: rules, history, documents, the question, and the answer itself. It is counted in tokens. The model keeps nothing between two calls. Your app sends the history again each time. More text costs more. And facts in the middle are easier to miss."
   },
+  "inside": {
+    "note": "The token numbers come from this lesson's code.",
+    "floors": [
+      {
+        "name": "Turn 1",
+        "items": [
+          {"t": "you: 100", "v": 0.33, "on": true}
+        ],
+        "say": "You write 100 tokens. Your app sends them to the model."
+      },
+      {
+        "name": "The model answers",
+        "items": [
+          {"t": "you: 100", "v": 0.33, "from": [0]},
+          {"t": "AI: 200", "v": 0.66, "from": [0], "on": true}
+        ],
+        "say": "The model answers with 200 tokens. Then it forgets everything. Only your app has the chat now."
+      },
+      {
+        "name": "Turn 2",
+        "items": [
+          {"t": "you: 100", "v": 0.33, "from": [0]},
+          {"t": "AI: 200", "v": 0.66, "from": [1]},
+          {"t": "you: 100", "sub": "new", "v": 0.33, "on": true}
+        ],
+        "say": "You write 100 new tokens. But the app must send the old messages again. So it sends 400 tokens."
+      },
+      {
+        "name": "The desk",
+        "items": [
+          {"t": "rules", "v": 0.2},
+          {"t": "history", "v": 0.8, "from": [0, 1]},
+          {"t": "question", "v": 0.3, "from": [2]},
+          {"t": "answer", "v": 0.4}
+        ],
+        "say": "All of this must fit in the context window: rules, history, your question, and also the answer."
+      },
+      {
+        "name": "The desk is full",
+        "items": [
+          {"t": "rules", "v": 0.2, "from": [0]},
+          {"t": "summary", "v": 0.3, "from": [1], "on": true},
+          {"t": "question", "v": 0.3, "from": [2]},
+          {"t": "answer", "v": 0.4, "from": [3]}
+        ],
+        "say": "A long chat does not fit any more. So your app cuts old messages, or replaces them with a short summary."
+      }
+    ]
+  },
   "visual": {
     "kind": "token-bill",
     "prompt": "You pay the bill. Move the sliders. What makes it grow fastest?",

@@ -16,6 +16,55 @@
     "title": "Models read numbers, not letters",
     "text": "A tokenizer cuts text into tokens and gives each one a number. The model sees only these numbers. Many tokenizers use byte pair encoding: start with single characters, then join the most common pair, again and again. In English, one token is about 4 characters. Price and length limits are counted in tokens."
   },
+  "inside": {
+    "note": "The pairs are really counted, in the words hug, pug and hugs. The token numbers are made up.",
+    "floors": [
+      {
+        "name": "Start with characters",
+        "items": [
+          {"t": "h"},
+          {"t": "u"},
+          {"t": "g"},
+          {"t": "s"}
+        ],
+        "say": "The word hugs starts as four characters. The tokenizer also looks at two more words: hug and pug."
+      },
+      {
+        "name": "Count the pairs",
+        "items": [
+          {"t": "h u", "sub": "2 times", "v": 0.67, "from": [0, 1]},
+          {"t": "u g", "sub": "3 times", "v": 1, "from": [1, 2], "on": true},
+          {"t": "g s", "sub": "1 time", "v": 0.33, "from": [2, 3]}
+        ],
+        "say": "Which two characters stand together most often in the three words? The pair u and g: 3 times."
+      },
+      {
+        "name": "Join the best pair",
+        "items": [
+          {"t": "h", "from": [0]},
+          {"t": "ug", "from": [1], "on": true},
+          {"t": "s", "from": [2]}
+        ],
+        "say": "So u and g become one token: ug. A real tokenizer learns this on a huge text and joins thousands of pairs."
+      },
+      {
+        "name": "Join again",
+        "items": [
+          {"t": "hug", "from": [0, 1], "on": true},
+          {"t": "s", "from": [2]}
+        ],
+        "say": "Now h and ug is the most common pair. They become hug. The word hugs has only two tokens left."
+      },
+      {
+        "name": "Swap for numbers",
+        "items": [
+          {"t": "1402", "sub": "hug", "from": [0]},
+          {"t": "82", "sub": "s", "from": [1]}
+        ],
+        "say": "Every token has a number in the vocabulary. The model gets only these numbers. It never sees your letters."
+      }
+    ]
+  },
   "visual": {
     "kind": "merge-tokens",
     "prompt": "Join the most common pair. Watch the number of tokens go down.",

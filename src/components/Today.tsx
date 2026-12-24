@@ -57,7 +57,7 @@ export function Today({ game, onLesson, onReview, onSpeak }: Props) {
           : 'Hi! Three small quests for today. Pick any one.'
 
   return (
-    <main className="page-scroll flex min-h-0 flex-1 flex-col gap-6 px-5 pt-[calc(env(safe-area-inset-top)+18px)] pb-8">
+    <main className="page-scroll appear flex min-h-0 flex-1 flex-col gap-6 px-5 pt-[calc(env(safe-area-inset-top)+18px)] pb-8">
       <h1 className="text-[30px] leading-none font-extrabold tracking-[-0.02em]">{dayName(today)}</h1>
       <PipSays mood={left === 0 ? 'cheer' : 'wave'}>
         <p className="text-[18px] leading-snug font-semibold">{hello}</p>

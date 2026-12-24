@@ -16,6 +16,54 @@
     "title": "Start cheap, add only what you need",
     "text": "Prompting changes the instructions. RAG adds facts when the question comes, so the facts can change every day. Fine-tuning trains the model again on your examples and changes its weights. It fits a fixed style or a narrow task. It is a poor place for facts that change. Always start with a prompt and an eval."
   },
+  "inside": {
+    "note": "A drawing without numbers. It shows which part of the system each choice changes.",
+    "floors": [
+      {
+        "name": "Three things to change",
+        "items": [
+          {"t": "prompt"},
+          {"t": "facts"},
+          {"t": "weights"}
+        ],
+        "say": "An answer comes from your prompt, from the facts in it, and from the weights inside the model."
+      },
+      {
+        "name": "Prompting",
+        "items": [
+          {"t": "prompt", "from": [0], "on": true},
+          {"t": "facts", "from": [1]},
+          {"t": "weights", "from": [2]}
+        ],
+        "say": "Prompting changes only your instructions. It is fast and cheap. So always try it first."
+      },
+      {
+        "name": "RAG",
+        "items": [
+          {"t": "prompt", "from": [0]},
+          {"t": "facts", "from": [1], "on": true},
+          {"t": "weights", "from": [2]}
+        ],
+        "say": "RAG searches your documents and adds facts to each question. New document, new answer. The weights stay the same."
+      },
+      {
+        "name": "Fine-tuning",
+        "items": [
+          {"t": "prompt", "from": [0]},
+          {"t": "facts", "from": [1]},
+          {"t": "weights", "from": [2], "on": true}
+        ],
+        "say": "Fine-tuning trains again on your examples. Now the weights change. Good for a fixed style, bad for facts that change."
+      },
+      {
+        "name": "Measure each time",
+        "items": [
+          {"t": "eval", "from": [0, 1, 2], "on": true}
+        ],
+        "say": "After every change, run your eval. If the score is good enough, stop. The simple way is often enough."
+      }
+    ]
+  },
   "visual": {
     "kind": "sort-bins",
     "prompt": "What would you try first?",

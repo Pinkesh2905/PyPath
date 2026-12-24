@@ -1,5 +1,6 @@
 import type { Lesson } from '../content/schema'
 import { rankOf } from '../lib/game'
+import { useBeat, useGlide } from '../lib/motion'
 import { Pip } from './Pip'
 
 const W = 320
@@ -17,9 +18,16 @@ const landmarks: Record<Lesson['path'], string> = {
   django: 'M234 42L238 20H246L250 42ZM241 19L226 6L229 3L243 15L256 4L259 7L245 21Z', // mill
 }
 
+/** Stars over the hills: x, y, size, and a delay so they do not blink together. */
+const sky = [[22, 22, 1.1, 0], [58, 10, 0.8, 1.9], [88, 24, 0.7, 0.7], [121, 8, 1.2, 2.6], [150, 20, 0.7, 1.2], [177, 6, 0.9, 3.3], [205, 26, 0.8, 0.4], [275, 12, 1.1, 2.2], [301, 20, 0.8, 1.5]]
+
 /** The way to the next rank, drawn as a mountain ridge. Pip walks on it. */
-export function Ridge({ steps, path }: { steps: number; path?: Lesson['path'] }) {
-  const { part, next } = rankOf(steps)
+export function Ridge({ steps, path, from }: { steps: number; path?: Lesson['path']; from?: number }) {
+  const shown = useGlide(steps, 'ridge', from ?? Math.max(0, steps - 60))
+  const walking = shown < steps
+  const foot = useBeat(walking, 170)
+  const { next } = rankOf(steps)
+  const { part } = rankOf(shown)
   const at = 16 + part * (W - 32)
   const i = Math.max(1, peaks.findIndex(([x]) => x >= at))
   const [[x0, y0], [x1, y1]] = [peaks[i - 1]!, peaks[i]!]
@@ -30,6 +38,7 @@ export function Ridge({ steps, path }: { steps: number; path?: Lesson['path'] })
       <svg viewBox={`0 0 ${W} ${H}`} className="block w-full" aria-hidden="true">
         {path && (
           <>
+            {sky.map(([x, y, r, wait]) => <circle key={x} cx={x} cy={y} r={r} fill="var(--color-ink)" className="twinkle" style={{ animationDelay: `${-wait!}s` }} />)}
             <path d={far} fill="var(--color-far)" />
             <path d={landmarks[path]} fill="var(--color-lift)" />
           </>
@@ -38,7 +47,7 @@ export function Ridge({ steps, path }: { steps: number; path?: Lesson['path'] })
         <path d={line([...peaks.slice(0, i), [at, y]])} fill="none" stroke="var(--color-trail)" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
       </svg>
       <span className="absolute -translate-x-1/2" style={{ left: `${(at / W) * 100}%`, bottom: `${((H - y) / H) * 100}%`, marginBottom: -3 }}>
-        <Pip mood="walk" size={34} />
+        <Pip mood={foot % 2 ? 'step' : 'walk'} size={34} />
       </span>
     </div>
   )

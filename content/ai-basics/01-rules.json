@@ -16,6 +16,53 @@
     "title": "Let the computer find the pattern",
     "text": "In normal code, a person writes the rules. In machine learning, we give the computer many examples, and it finds the pattern itself. The result is called a model. The model can then make predictions about new things. Use normal code when the rule is clear. Use a model when the rule is too hard to write."
   },
+  "inside": {
+    "note": "The numbers are real. They come from this lesson's code.",
+    "floors": [
+      {
+        "name": "Examples go in",
+        "items": [
+          {"t": "20", "v": 0.2},
+          {"t": "30", "v": 0.3},
+          {"t": "40", "v": 0.4},
+          {"t": "80", "v": 0.8},
+          {"t": "90", "v": 0.9},
+          {"t": "100", "v": 1}
+        ],
+        "say": "Six prices go in, and we know the answer for each. The first three are cheap. The last three are costly."
+      },
+      {
+        "name": "Find the edge",
+        "items": [
+          {"t": "40", "sub": "cheap", "v": 0.4, "from": [2]},
+          {"t": "80", "sub": "costly", "v": 0.8, "from": [3]}
+        ],
+        "say": "The code looks for the edge: the highest cheap price and the lowest costly price."
+      },
+      {
+        "name": "The model is born",
+        "items": [
+          {"t": "60", "sub": "cut-off", "v": 0.6, "from": [0, 1], "on": true}
+        ],
+        "say": "The middle is 60. This one number is the whole model. Nobody typed it."
+      },
+      {
+        "name": "A new price comes",
+        "items": [
+          {"t": "60", "sub": "model", "v": 0.6, "from": [0]},
+          {"t": "75", "sub": "new", "v": 0.75}
+        ],
+        "say": "Now we use the model. The new price, 75, is compared with 60."
+      },
+      {
+        "name": "The prediction",
+        "items": [
+          {"t": "costly", "from": [0, 1], "on": true}
+        ],
+        "say": "75 is more than 60, so the model says costly. Large models do this with billions of learned numbers, not one."
+      }
+    ]
+  },
   "visual": {
     "kind": "sort-bins",
     "prompt": "Would you write a rule, or learn from examples?",

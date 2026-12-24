@@ -16,6 +16,55 @@
     "title": "Two parts can fail",
     "text": "Maybe the search failed: the right chunk was not found. Or the answer failed: the chunk was there, but the model ignored it or added something. Test them apart. For search, count how often the right chunk is in the top k. For the answer, measure faithfulness: supported claims divided by all claims."
   },
+  "inside": {
+    "note": "The numbers are real. They come from this lesson's code.",
+    "floors": [
+      {
+        "name": "Three test questions",
+        "items": [
+          {"t": "holidays", "sub": "p4"},
+          {"t": "parking", "sub": "p7"},
+          {"t": "lunch", "sub": "p1"}
+        ],
+        "say": "For each test question, we know the right page. Holidays are on page 4, for example."
+      },
+      {
+        "name": "Run only the search",
+        "items": [
+          {"t": "p4 p9", "from": [0]},
+          {"t": "p2 p3", "from": [1]},
+          {"t": "p8 p1", "from": [2]}
+        ],
+        "say": "We run the search and look at the pages it found. The LLM does not work yet."
+      },
+      {
+        "name": "Is the page there?",
+        "items": [
+          {"t": "found", "v": 1, "from": [0]},
+          {"t": "missed", "v": 0.1, "from": [1], "on": true},
+          {"t": "found", "v": 1, "from": [2]}
+        ],
+        "say": "Two questions found their page. For parking, page 7 is missing. The model could never answer that one well."
+      },
+      {
+        "name": "Score of the search",
+        "items": [
+          {"t": "0.67", "sub": "hit rate", "v": 0.67, "from": [0, 1, 2], "on": true}
+        ],
+        "say": "2 of 3 is a hit rate of 0.67. If this number is low, fix the search first."
+      },
+      {
+        "name": "Score of the answer",
+        "items": [
+          {"t": "yes", "v": 1},
+          {"t": "yes", "v": 1},
+          {"t": "yes", "v": 1},
+          {"t": "no", "v": 0.1, "on": true}
+        ],
+        "say": "Now the answer. It makes 4 claims, and 3 of them are in the source. Faithfulness is 0.75."
+      }
+    ]
+  },
   "visual": {
     "kind": "sort-bins",
     "prompt": "Which part failed?",

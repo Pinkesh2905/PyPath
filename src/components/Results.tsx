@@ -1,5 +1,6 @@
 import { motion } from 'motion/react'
-import type { ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
+import { sparks, useGlide } from '../lib/motion'
 import { rankOf, streakNow, type Badge, type Game } from '../lib/game'
 import { BadgeMark } from './Badges'
 import { plural } from '../lib/words'
@@ -43,13 +44,20 @@ export function Results({ title, marks, children, before, after, badges, actions
   const rank = rankOf(after.steps)
   const rankUp = rank.name !== rankOf(before.steps).name
   const { current } = streakNow(after)
+  const total = useGlide(after.steps, 'total', before.steps)
+  const prize = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (mood !== 'cheer') return
+    const timers = [320, 480, 640].map((ms, i) => setTimeout(() => sparks(prize.current?.children[0]?.children[i], 12), ms))
+    return () => timers.forEach(clearTimeout)
+  }, [mood])
   const longer = current > streakNow(before).current || (current === 1 && ![...before.days.values()].some((d) => d.finished))
 
   return (
     <main className="flex h-full flex-col pt-[calc(env(safe-area-inset-top)+28px)]">
       <div className="page-scroll flex min-h-0 flex-1 flex-col gap-5 px-6 pb-6">
         <div className="flex items-end justify-between gap-3">
-          {marks}
+          <div ref={prize}>{marks}</div>
           <Pip mood={mood} size={84} />
         </div>
         <h1 className="text-[36px] leading-[1.05] font-extrabold tracking-[-0.02em] text-balance">{title}</h1>
@@ -57,9 +65,9 @@ export function Results({ title, marks, children, before, after, badges, actions
         <section aria-label="Steps" className="flex flex-col gap-2">
           <p className="flex items-baseline justify-between">
             <strong className="text-[24px] text-trail tabular-nums">{earned ? `+${plural(earned, 'step')}` : 'No new steps'}</strong>
-            <span className="text-[16px] text-soft tabular-nums">{after.steps} in total</span>
+            <span className="text-[16px] text-soft tabular-nums">{Math.round(total)} in total</span>
           </p>
-          <Ridge steps={after.steps} />
+          <Ridge steps={after.steps} from={before.steps} />
           {!earned && <p className="text-[16px] text-soft">Each question pays steps only once. New lessons bring more.</p>}
         </section>
         {rankUp && <p className="text-[20px]">Your new rank: <strong className="text-trail">{rank.name}</strong></p>}
@@ -67,9 +75,10 @@ export function Results({ title, marks, children, before, after, badges, actions
         {fresh.map((badge) => (
           <motion.div
             key={badge.id}
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3, delay: 0.7 }}
+            initial={{ opacity: 0, rotateY: -90 }}
+            animate={{ opacity: 1, rotateY: 0 }}
+            transition={{ type: 'spring', stiffness: 140, damping: 16, delay: 0.9 }}
+            style={{ transformPerspective: 700, originX: 0 }}
             className="flex items-center gap-4"
           >
             <BadgeMark badge={badge} />

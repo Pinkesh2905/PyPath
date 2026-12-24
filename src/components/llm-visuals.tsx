@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { useMemo, useState } from 'react'
+import { useId, useMemo, useState } from 'react'
 import type { Visual } from '../content/schema'
 import { cosine, fuse, mergeStages, monthlyCost, searchChunks, softmax } from '../lib/llm'
 import { Check } from './icons'
@@ -21,11 +21,13 @@ function Say({ children, lines = 3 }: { children: string; lines?: number }) {
 
 /** A row of choices where exactly one is on. */
 export function Segments<T extends string | number>({ label, options, value, onPick }: { label: string; options: { id: T; name: string }[]; value: T; onPick: (id: T) => void }) {
+  const name = useId()
   return (
     <div role="group" aria-label={label} className="flex gap-1 rounded-pill bg-well p-1">
-      {options.map(({ id, name }) => (
-        <button key={id} aria-pressed={id === value} onClick={() => onPick(id)} className={`min-h-12 flex-1 rounded-pill px-2 text-[16px] font-bold ${id === value ? 'bg-lift text-trail' : 'text-soft'}`}>
-          {name}
+      {options.map((option) => (
+        <button key={option.id} aria-pressed={option.id === value} onClick={() => onPick(option.id)} className={`relative min-h-12 flex-1 rounded-pill px-2 text-[16px] font-bold ${option.id === value ? 'text-trail' : 'text-soft'}`}>
+          {option.id === value && <motion.span layoutId={name} transition={{ type: 'spring', stiffness: 420, damping: 34 }} className="absolute inset-0 rounded-pill bg-lift" />}
+          <span className="relative">{option.name}</span>
         </button>
       ))}
     </div>

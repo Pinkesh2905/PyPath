@@ -16,6 +16,53 @@
     "title": "Fast first, careful second",
     "text": "Vector search compares vectors that were made before, so it is fast. But no model has read your question and the chunk together. A reranker does this: it reads both and gives a score. It is better, but slow. So search first for about 100 chunks, rerank them, and send only the best few to the LLM."
   },
+  "inside": {
+    "note": "The scores are real and come from this lesson's code. A real reranker is a model.",
+    "floors": [
+      {
+        "name": "The fast search",
+        "items": [
+          {"t": "Return", "sub": "1st"},
+          {"t": "Opens", "sub": "2nd"},
+          {"t": "Can not", "sub": "3rd", "on": true}
+        ],
+        "say": "The question: can I return food? The fast search found three texts. The best one is only in third place."
+      },
+      {
+        "name": "Read them together",
+        "items": [
+          {"t": "Q + text", "from": [0]},
+          {"t": "Q + text", "from": [1]},
+          {"t": "Q + text", "from": [2]}
+        ],
+        "say": "The reranker reads the question and one text together. It does this for every text, so it is slow."
+      },
+      {
+        "name": "A new score",
+        "items": [
+          {"t": "1", "v": 0.33, "from": [0]},
+          {"t": "1", "v": 0.33, "from": [1]},
+          {"t": "3", "v": 1, "from": [2], "on": true}
+        ],
+        "say": "Now each pair gets a careful score. The text You can not return food gets the highest one."
+      },
+      {
+        "name": "A new order",
+        "items": [
+          {"t": "Can not", "sub": "1st", "v": 1, "from": [2], "on": true},
+          {"t": "Return", "sub": "2nd", "v": 0.33, "from": [0]}
+        ],
+        "say": "The best text moves from place 3 to place 1. The weak text is dropped."
+      },
+      {
+        "name": "To the LLM",
+        "items": [
+          {"t": "LLM", "v": 0.8, "from": [0, 1], "on": true}
+        ],
+        "say": "Only the best few texts go to the model. Less noise, a smaller bill, and often a better answer."
+      }
+    ]
+  },
   "visual": {
     "kind": "sort-bins",
     "prompt": "You are the reranker. The question: can I return food?",

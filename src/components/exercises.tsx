@@ -2,6 +2,7 @@ import { Reorder, useDragControls } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import type { Exercise, Option } from '../content/schema'
 import { buzz } from '../lib/haptics'
+import { sparks } from '../lib/motion'
 import { CodeBlock, CodeLine, codeText } from './Code'
 import { CodeRequest } from './CodeRequest'
 import { Check, Close, Grip } from './icons'
@@ -18,9 +19,12 @@ function Feedback({ right, children }: { right: boolean; children: string }) {
   useEffect(() => {
     // Braces matter: new Chrome versions return a promise here, and an effect must not return one.
     void box.current?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' })
-  }, [])
+    if (!right) return
+    const timer = setTimeout(() => sparks(box.current?.querySelector('svg'), 18), 160)
+    return () => clearTimeout(timer)
+  }, [right])
   return (
-    <div ref={box} role="status" className={`appear flex gap-3 rounded-well border-2 p-4 ${right ? 'border-good' : 'border-bad'}`}>
+    <div ref={box} role="status" className={`${right ? 'pop' : 'nudge'} flex gap-3 rounded-well border-2 p-4 ${right ? 'border-good' : 'border-bad'}`}>
       <Pip mood={right ? 'cheer' : 'oops'} size={46} />
       <div className="min-w-0 flex-1">
         <p className={`flex items-center gap-1.5 font-bold ${right ? 'text-good' : 'text-bad'}`}>

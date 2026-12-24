@@ -16,6 +16,50 @@
     "title": "Host, client, server",
     "text": "The Model Context Protocol (MCP) is an open standard. The host is the AI app, like a chat app or a code editor. For each server, the host makes one client. A server can offer three things: tools to run, resources to read, and prompts to reuse. The messages use JSON-RPC."
   },
+  "inside": {
+    "note": "The requests come from this lesson's code. Real MCP messages have more fields.",
+    "floors": [
+      {
+        "name": "The host",
+        "items": [
+          {"t": "chat app", "v": 0.4, "on": true}
+        ],
+        "say": "The host is the AI app that you use, for example a chat app or a code editor."
+      },
+      {
+        "name": "One client each",
+        "items": [
+          {"t": "client 1", "from": [0]},
+          {"t": "client 2", "from": [0]}
+        ],
+        "say": "The host makes one client for each server. A client is like one phone line."
+      },
+      {
+        "name": "The servers",
+        "items": [
+          {"t": "files", "v": 0.5, "from": [0]},
+          {"t": "maths", "v": 0.5, "from": [1], "on": true}
+        ],
+        "say": "Each server offers something: tools to run, resources to read, or prompts to reuse."
+      },
+      {
+        "name": "What can you do?",
+        "items": [
+          {"t": "tools/list", "from": [1]},
+          {"t": "add", "from": [1], "on": true}
+        ],
+        "say": "The client asks the maths server for its tools. The server answers with a list: add."
+      },
+      {
+        "name": "Please do it",
+        "items": [
+          {"t": "add 2 and 3", "from": [0, 1]},
+          {"t": "5", "v": 0.5, "from": [1], "on": true}
+        ],
+        "say": "Now the model can ask for this tool. The client sends the call. The server runs it and answers 5."
+      }
+    ]
+  },
   "visual": {
     "kind": "sort-bins",
     "prompt": "What would an MCP server call each of these?",

@@ -4,9 +4,12 @@ import type { Module } from '../content/paths'
 import { DJANGO_VERSION } from '../content/django'
 import { completeLesson, loadGame, saveCard, saveSpoken, saveTry } from '../lib/db'
 import { inARow, starsFor, type Badge, type Game, type Goal } from '../lib/game'
+import { hasKey } from '../lib/tutor'
 import type { Message } from '../lib/tutor-text'
 import { python } from '../python/runner'
+import { cardsOf } from '../lib/cards'
 import { AskPip } from './AskPip'
+import { Inside } from './Inside'
 import { CodeBlock, codeText } from './Code'
 import { CodeRequest } from './CodeRequest'
 import { ExerciseView } from './exercises'
@@ -36,7 +39,8 @@ export function LessonPlayer({ lesson, game, badges, goalAfter, onClose, onOpen,
   /** Progress when this visit began, to show what was earned. */
   const [before] = useState(game)
   const saved = before.lessons.get(lesson.id)
-  const startAt = saved?.card ?? 0
+  const kinds = useMemo(() => cardsOf(lesson), [lesson])
+  const startAt = Math.min(saved?.card ?? 0, kinds.length - 1)
   const [at, setAt] = useState(startAt)
   const [after, setAfter] = useState<Game | null>(null)
   const finished = after !== null
@@ -47,6 +51,10 @@ export function LessonPlayer({ lesson, game, badges, goalAfter, onClose, onOpen,
   const pager = useRef<HTMLDivElement>(null)
   const [asking, setAsking] = useState(false)
   const [chat, setChat] = useState<Message[]>([])
+  /** Pip offers a hint on this card, after a wrong answer. Only when the tutor is set up. */
+  const [helpOn, setHelpOn] = useState<number | null>(null)
+  const tutor = useRef(false)
+  useEffect(() => void hasKey().then((yes) => (tutor.current = yes), () => {}), [asking])
   /** Points said aloud on the interview card. Null: the learner did not answer. */
   const said = useRef<number | null>(null)
 
@@ -61,6 +69,7 @@ export function LessonPlayer({ lesson, game, badges, goalAfter, onClose, onOpen,
   }, [lesson.id, at, finished])
 
   async function recordTry(card: number, exerciseId: string, right: boolean) {
+    setHelpOn(!right && tutor.current ? card : null)
     const first = !(exerciseId in firstTries.current)
     if (first) {
       firstTries.current[exerciseId] = right
@@ -97,6 +106,7 @@ export function LessonPlayer({ lesson, game, badges, goalAfter, onClose, onOpen,
         </>
       ),
     },
+    ...(lesson.inside ? [{ label: 'Look inside', body: <Inside scene={lesson.inside} /> }] : []),
     {
       label: 'Try it',
       body: (
@@ -132,7 +142,7 @@ export function LessonPlayer({ lesson, game, badges, goalAfter, onClose, onOpen,
       body: (
         <>
           <h2 className="text-[21px] leading-[1.35] font-bold"><Rich>{exercise.question}</Rich></h2>
-          <ExerciseView exercise={exercise} onTry={(right) => void recordTry(4 + i, exercise.id, right)} />
+          <ExerciseView exercise={exercise} onTry={(right) => void recordTry(kinds.indexOf('exercise-1') + i, exercise.id, right)} />
         </>
       ),
     })),
@@ -237,16 +247,17 @@ export function LessonPlayer({ lesson, game, badges, goalAfter, onClose, onOpen,
 
       <div ref={pager} onScroll={onScroll} onPointerDown={() => (gliding.current = false)} className="pager relative min-h-0 flex-1">
         {cards.map((card, i) => (
+          <div key={card.label} className="min-w-0">
           <section
-            key={card.label}
             aria-label={card.label}
             inert={i !== at}
-            className={`overflow-hidden rounded-page ${card.bright ? 'bg-trail text-trail-ink' : 'bg-page'}`}
+            className={`deck h-full overflow-hidden rounded-page ${card.bright ? 'bg-trail text-trail-ink' : 'bg-page'}`}
           >
             <div className="page-scroll h-full">
               <div className="flex min-h-full flex-col gap-5 px-5 pt-7 pb-8">{card.body}</div>
             </div>
           </section>
+          </div>
         ))}
       </div>
 
@@ -266,11 +277,12 @@ export function LessonPlayer({ lesson, game, badges, goalAfter, onClose, onOpen,
           {at === lastCard ? 'Finish lesson' : 'Next'}
           {at !== lastCard && <Next size={22} />}
         </button>
-        <button onClick={() => setAsking(true)} aria-label="Ask Pip" className="grid size-15 place-items-center rounded-pill bg-page">
+        <button onClick={() => setAsking(true)} aria-label={helpOn === at ? 'Ask Pip for a hint' : 'Ask Pip'} className={`flex h-15 min-w-15 items-center justify-center gap-1.5 rounded-pill ${helpOn === at ? 'pop bg-lift pr-4 pl-2 font-bold text-trail' : 'bg-page'}`}>
           <PipFace />
+          {helpOn === at && 'Hint?'}
         </button>
       </nav>
-      {asking && <AskPip lesson={lesson} card={at} chat={chat} setChat={setChat} onClose={() => setAsking(false)} />}
+      {asking && <AskPip lesson={lesson} card={kinds[at]!} chat={chat} setChat={setChat} onClose={() => setAsking(false)} />}
     </main>
   )
 }

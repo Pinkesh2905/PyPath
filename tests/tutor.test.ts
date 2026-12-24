@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { blocksOf, cardFacts, firstOpen, MODELS, problemOf, PROBLEMS, requestBody, testBody, wordsIn, type Message } from '../src/lib/tutor-text.ts'
+import { cardsOf } from '../src/lib/cards.ts'
 import { lessonFiles } from './lessons.ts'
 
 const all = lessonFiles.map((l) => l.data)
@@ -9,7 +10,7 @@ const say = (role: Message['role'], text: string): Message => ({ role, text })
 
 describe('the request', () => {
   it('has the lesson, the card and the chat, and no slow thinking', () => {
-    const body = JSON.parse(requestBody('some/model', lesson, 0, [say('user', 'Why?')]))
+    const body = JSON.parse(requestBody('some/model', lesson, 'analogy', [say('user', 'Why?')]))
     expect(body).toMatchObject({ model: 'some/model', stream: true, chat_template_kwargs: { enable_thinking: false } })
     expect(body.messages[0].role).toBe('system')
     expect(body.messages[0].content).toContain(lesson.idea.text)
@@ -18,15 +19,15 @@ describe('the request', () => {
   })
   it('keeps the last messages, begins with the learner and drops empty ones', () => {
     const long = Array.from({ length: 21 }, (_, i) => say(i % 2 ? 'assistant' : 'user', `m${i}`))
-    const sent = JSON.parse(requestBody('some/model', lesson, 0, [...long, say('assistant', ' '), say('user', 'last')])).messages.slice(1)
+    const sent = JSON.parse(requestBody('some/model', lesson, 'analogy', [...long, say('assistant', ' '), say('user', 'last')])).messages.slice(1)
     expect(sent.length).toBeLessThanOrEqual(8)
     expect(sent[0].role).toBe('user')
     expect(sent.at(-1).content).toBe('last')
   })
   it.each(all.map((l) => [l.id, l] as const))('%s: every card has facts, and an exercise never tells the answer', (_, l) => {
-    for (let card = 0; card < 9; card++) expect(cardFacts(l, card).length).toBeGreaterThan(20)
+    for (const card of cardsOf(l)) expect(cardFacts(l, card).length).toBeGreaterThan(20)
     l.exercises.forEach((e, i) => {
-      const facts = cardFacts(l, 4 + i)
+      const facts = cardFacts(l, `exercise-${(i + 1) as 1 | 2 | 3}`)
       expect(facts).toContain(e.question)
       if ('options' in e) for (const o of e.options) expect(facts).not.toContain(o.why)
       if ('lines' in e) expect(facts).not.toContain(e.lines.map((x) => x.text).join('\n'))

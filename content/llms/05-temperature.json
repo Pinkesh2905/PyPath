@@ -16,6 +16,54 @@
     "title": "How brave is the pick?",
     "text": "The model gives every possible token a score. Temperature changes how scores become chances. When it is low, the best token wins almost every time. When it is high, weaker tokens get a real chance, so answers differ more. It does not make a model smarter. Some new models ignore this setting, so read the docs."
   },
+  "inside": {
+    "note": "The maths is real and comes from this lesson's code. The three scores are made up.",
+    "floors": [
+      {
+        "name": "Scores from the model",
+        "items": [
+          {"t": "tea", "sub": "3.0", "v": 1},
+          {"t": "coffee", "sub": "2.0", "v": 0.67},
+          {"t": "soup", "sub": "0.5", "v": 0.17}
+        ],
+        "say": "The model gives a score to every token. A score is not a chance yet."
+      },
+      {
+        "name": "Divide by temperature",
+        "items": [
+          {"t": "tea", "sub": "6.0", "v": 1, "from": [0]},
+          {"t": "coffee", "sub": "4.0", "v": 0.67, "from": [1]},
+          {"t": "soup", "sub": "1.0", "v": 0.17, "from": [2]}
+        ],
+        "say": "The temperature is 0.5 here. Each score is divided by it. The gaps between the numbers get bigger."
+      },
+      {
+        "name": "Softmax: low temperature",
+        "items": [
+          {"t": "tea", "sub": "0.88", "v": 0.88, "from": [0], "on": true},
+          {"t": "coffee", "sub": "0.12", "v": 0.12, "from": [1]},
+          {"t": "soup", "sub": "0.01", "v": 0.01, "from": [2]}
+        ],
+        "say": "Softmax makes chances from the scores. Tea wins almost every time. The answers are safe and similar."
+      },
+      {
+        "name": "Now a high temperature",
+        "items": [
+          {"t": "tea", "sub": "0.53", "v": 0.53},
+          {"t": "coffee", "sub": "0.32", "v": 0.32},
+          {"t": "soup", "sub": "0.15", "v": 0.15, "on": true}
+        ],
+        "say": "Same scores, but the temperature is 2.0. The gaps shrink. Now soup has a real chance too."
+      },
+      {
+        "name": "Roll the dice",
+        "items": [
+          {"t": "tea", "from": [0, 1, 2], "on": true}
+        ],
+        "say": "One token is picked by chance, like with a dice that has unfair sides. Temperature only changes the size of the sides."
+      }
+    ]
+  },
   "visual": {
     "kind": "temperature",
     "prompt": "Slide the temperature, then pick a few words. What changes?",

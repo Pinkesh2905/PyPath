@@ -1,12 +1,14 @@
+import { motion } from 'motion/react'
 import { useEffect, useMemo, useRef } from 'react'
 import { PATHS, type Module } from '../content/paths'
 import type { Lesson } from '../content/schema'
+import { cardsOf } from '../lib/cards'
 import { nextGoal, rankOf, type Badge, type Game, type Goal } from '../lib/game'
+import { useGlide } from '../lib/motion'
 import { goalText, plural } from '../lib/words'
 import { Check, Flag, Lantern, Star } from './icons'
 import { Pip } from './Pip'
 import { Ridge } from './Ridge'
-
 
 type Row = { height: number } & (
   | { kind: 'sign'; module: Module }
@@ -55,6 +57,8 @@ function TrailMap({ modules, game, goal, onOpen }: { modules: Module[]; game: Ga
         <path d={draw(rows.length - 1)} fill="none" stroke="var(--color-line)" strokeWidth="4" strokeLinecap="round" strokeDasharray="1 11" />
         <path d={draw(walked)} fill="none" stroke="var(--color-trail)" strokeWidth="4" strokeLinecap="round" strokeDasharray="1 11" />
       </svg>
+      {/* Lights run along the part that you walked. */}
+      {walked > 0 && [0, 1, 2].map((i) => <span key={i} aria-hidden="true" className="runner" style={{ offsetPath: `path('${draw(walked)}')`, animationDuration: `${2 + walked * 0.7}s`, animationDelay: `${(-(2 + walked * 0.7) * i) / 3}s` }} />)}
       {rows.map((row, i) => {
         const x = trailX(i)
         if (row.kind === 'sign')
@@ -77,6 +81,7 @@ function TrailMap({ modules, game, goal, onOpen }: { modules: Module[]; game: Ga
                 className={`relative flex h-full w-full items-center rounded-well pl-28 text-left ${now ? 'pr-18' : 'pr-3'}`}
               >
                 {now && <span className="absolute right-3 bottom-4"><Pip mood="wave" size={52} /></span>}
+                {now && <Beacon left={x - 34} className="size-17 rounded-page" />}
                 <span
                   style={{ left: x - 34 }}
                   className={`absolute grid size-17 place-items-center rounded-page ${done ? 'bg-trail text-trail-ink' : now ? 'border-[3px] border-trail bg-ground text-trail' : 'border-[3px] border-line bg-ground text-soft'}`}
@@ -109,6 +114,7 @@ function TrailMap({ modules, game, goal, onOpen }: { modules: Module[]; game: Ga
               className={`relative flex h-full w-full items-center rounded-well pl-28 text-left ${now ? 'pr-18' : 'pr-3'}`}
             >
               {now && <span className="absolute right-3 bottom-2"><Pip mood="wave" size={52} /></span>}
+              {now && <Beacon left={x - 28} className="size-14 rounded-pill" />}
               <span
                 style={{ left: x - 28 }}
                 className={`absolute grid size-14 place-items-center rounded-pill text-[20px] font-extrabold ${done ? 'bg-trail text-trail-ink' : now ? 'border-[3px] border-trail bg-ground text-trail' : 'border-[3px] border-line bg-ground text-soft'}`}
@@ -123,7 +129,7 @@ function TrailMap({ modules, game, goal, onOpen }: { modules: Module[]; game: Ga
                   </span>
                 ) : (
                   <span className={`mt-1 block text-[15px] leading-snug ${saved?.card ? 'font-semibold text-trail' : 'text-soft'}`}>
-                    {saved?.card ? `Card ${saved.card + 1} of 9` : `${lesson.minutes} minutes`}
+                    {saved?.card ? `Card ${saved.card + 1} of ${cardsOf(lesson).length}` : `${lesson.minutes} minutes`}
                   </span>
                 )}
               </span>
@@ -134,6 +140,9 @@ function TrailMap({ modules, game, goal, onOpen }: { modules: Module[]; game: Ga
     </ol>
   )
 }
+
+/** Rings that say: you are here. */
+const Beacon = ({ left, className }: { left: number; className: string }) => <span aria-hidden="true" style={{ left }} className={`beacon absolute border-2 border-trail ${className}`} />
 
 /** Pine trees beside the trail. Their size changes a little, so they do not look copied. */
 function Pines({ seed }: { seed: number }) {
@@ -152,6 +161,7 @@ export function Home({ modules, game, badges, path, onPath, onOpen, onBadges }: 
   const goal = nextGoal(here, game)
   const { action, title } = goalText(goal, here)
   const rank = rankOf(game.steps)
+  const steps = Math.round(useGlide(game.steps, 'total', Math.max(0, game.steps - 60)))
   const chosen = useRef<HTMLButtonElement>(null)
   useEffect(() => void chosen.current?.scrollIntoView({ inline: 'center', block: 'nearest' }), [path])
 
@@ -162,7 +172,7 @@ export function Home({ modules, game, badges, path, onPath, onOpen, onBadges }: 
           <div>
             <h1 className="text-[28px] leading-none font-extrabold tracking-[-0.02em]">{rank.name}</h1>
             <p className="mt-1.5 text-[15px] text-soft">
-              <strong className="text-ink tabular-nums">{plural(game.steps, 'step')}</strong>
+              <strong className="text-ink tabular-nums">{plural(steps, 'step')}</strong>
               {rank.next && `, ${rank.next.from - game.steps} to ${rank.next.name}`}
             </p>
           </div>
@@ -185,10 +195,11 @@ export function Home({ modules, game, badges, path, onPath, onOpen, onBadges }: 
               ref={id === path ? chosen : undefined}
               aria-pressed={id === path}
               onClick={() => onPath(id)}
-              className={`flex min-h-12 shrink-0 items-center gap-2 rounded-pill px-4 text-[16px] font-bold ${id === path ? 'bg-trail text-trail-ink' : 'bg-lift'}`}
+              className={`relative flex min-h-12 shrink-0 items-center gap-2 rounded-pill bg-lift px-4 text-[16px] font-bold ${id === path ? 'text-trail-ink' : ''}`}
             >
-              {name}
-              <span className={`text-[14px] font-semibold tabular-nums ${id === path ? '' : 'text-soft'}`}>{done}/{lessons.length}</span>
+              {id === path && <motion.span layoutId="path" transition={{ type: 'spring', stiffness: 380, damping: 36 }} className="absolute inset-0 rounded-pill bg-trail" />}
+              <span className="relative">{name}</span>
+              <span className={`relative text-[14px] font-semibold tabular-nums ${id === path ? '' : 'text-soft'}`}>{done}/{lessons.length}</span>
             </button>
           )
         })}

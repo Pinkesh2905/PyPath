@@ -16,6 +16,58 @@
     "title": "A tool call is only an order",
     "text": "You tell the model which functions exist: the name, what each one does, and which arguments it needs. If one can help, the model answers with a tool call: a name and arguments. It runs nothing itself. Your app checks the order, runs the function, and sends the result back. Then the model writes the answer."
   },
+  "inside": {
+    "note": "The steps come from this lesson's code.",
+    "floors": [
+      {
+        "name": "Question and menu",
+        "items": [
+          {"t": "Oslo?"},
+          {"t": "weather()", "on": true}
+        ],
+        "say": "Your app sends the question and a menu of tools. Here the menu has one tool: weather."
+      },
+      {
+        "name": "The model decides",
+        "items": [
+          {"t": "LLM", "v": 0.8, "from": [0, 1]}
+        ],
+        "say": "The model cannot see the weather. But it reads the menu and sees that this tool can help."
+      },
+      {
+        "name": "It writes an order",
+        "items": [
+          {"t": "weather", "from": [0], "on": true},
+          {"t": "city: Oslo", "from": [0], "on": true}
+        ],
+        "say": "The model answers with text only: the name of a tool and the arguments. Nothing has run yet."
+      },
+      {
+        "name": "Your code acts",
+        "items": [
+          {"t": "check", "from": [0, 1]},
+          {"t": "18 degrees", "from": [0, 1], "on": true}
+        ],
+        "say": "Your code checks the order. Is the tool on the menu? Then your code runs the function."
+      },
+      {
+        "name": "Send it all back",
+        "items": [
+          {"t": "Oslo?"},
+          {"t": "order", "v": 0.2},
+          {"t": "18 degrees", "from": [1], "on": true}
+        ],
+        "say": "The model keeps nothing between calls. So your app sends everything again, now with the result."
+      },
+      {
+        "name": "The answer",
+        "items": [
+          {"t": "18 in Oslo", "from": [0, 1, 2], "on": true}
+        ],
+        "say": "Now the model has the fact and writes a friendly sentence. The model asked. Your code did the work."
+      }
+    ]
+  },
   "visual": {
     "kind": "journey",
     "prompt": "Follow one question. Who does the work at each stop?",

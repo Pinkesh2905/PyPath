@@ -16,6 +16,61 @@
     "title": "Two different jobs",
     "text": "Training finds good numbers inside the model. These numbers are called weights. The model guesses, we measure the error, and the weights move a little to make the error smaller. This repeats many times. Inference means using the finished model on new data. The weights do not change then."
   },
+  "inside": {
+    "note": "The numbers are real. They come from this lesson's code.",
+    "floors": [
+      {
+        "name": "Data and one weight",
+        "items": [
+          {"t": "1", "sub": "want 2", "v": 0.1},
+          {"t": "2", "sub": "want 4", "v": 0.2},
+          {"t": "3", "sub": "want 6", "v": 0.3},
+          {"t": "w = 0", "on": true}
+        ],
+        "say": "The examples say: 1 gives 2, 2 gives 4, 3 gives 6. The weight `w` starts at 0."
+      },
+      {
+        "name": "Guess",
+        "items": [
+          {"t": "0", "sub": "guess", "v": 0, "from": [0, 3]},
+          {"t": "0", "sub": "guess", "v": 0, "from": [1, 3]},
+          {"t": "0", "sub": "guess", "v": 0, "from": [2, 3]}
+        ],
+        "say": "The model multiplies each number by `w`. Now `w` is 0, so every guess is 0."
+      },
+      {
+        "name": "Measure the error",
+        "items": [
+          {"t": "-2", "v": 0.33, "from": [0]},
+          {"t": "-4", "v": 0.66, "from": [1]},
+          {"t": "-6", "v": 1, "from": [2]}
+        ],
+        "say": "Each guess is compared with the right answer. The guesses are too low by 2, 4 and 6."
+      },
+      {
+        "name": "Find the direction",
+        "items": [
+          {"t": "-18.67", "sub": "slope", "v": 0.8, "from": [0, 1, 2]}
+        ],
+        "say": "All errors become one number, the slope. It is below zero. That means: make `w` bigger."
+      },
+      {
+        "name": "Move the weight",
+        "items": [
+          {"t": "w = 1.87", "v": 0.6, "from": [0], "on": true}
+        ],
+        "say": "`w` takes one step, from 0 to 1.87. Then it all repeats: 1.99, then 2.0. This is training."
+      },
+      {
+        "name": "Use it",
+        "items": [
+          {"t": "10 x 2.0", "from": [0]},
+          {"t": "20.0", "v": 1, "from": [0], "on": true}
+        ],
+        "say": "Training is over, so `w` stays at 2.0. A new number, 10, gives 20. This is inference."
+      }
+    ]
+  },
   "visual": {
     "kind": "train-line",
     "prompt": "Train the line until it fits the dots. Then use it.",

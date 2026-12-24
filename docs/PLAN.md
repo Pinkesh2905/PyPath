@@ -38,6 +38,14 @@
 - [x] 0.4.1: when NVIDIA has not opened a model for your key, another one answers (Ultra gave this error)
 - [x] Tested on your phone with your real key: Nemotron 3.5 Super answered (24 December 2026)
 
+## Version 0.5: 3D lessons and a livelier look (built, waiting for your test)
+
+- [x] "Look inside" in all 27 AI lessons: a 3D tower you can turn with your finger. Each floor is one step inside the AI
+- [x] The real numbers in the towers are recalculated by a test
+- [x] Ask Pip looks like a class: your words go into a small network, and Pip writes the answer word by word
+- [x] Moving lights on the trail, cards that turn in 3D, sparks, and a hint button after a wrong answer
+- [ ] Tested on your phone
+
 ## Phase 2: what is left
 
 - [ ] Search and bookmarks

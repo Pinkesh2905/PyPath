@@ -16,6 +16,55 @@
     "title": "The app remembers, not the model",
     "text": "Between two calls, the model keeps nothing. Short-term memory is the message history that your app sends again. When it gets too long, the app cuts it or writes a summary. Long-term memory is saved outside, for example in a database. The app searches it and adds only what fits now. Save facts, not everything."
   },
+  "inside": {
+    "note": "The numbers come from this lesson's code. It counts words. Real apps count tokens.",
+    "floors": [
+      {
+        "name": "The whole chat",
+        "items": [
+          {"t": "rules", "sub": "2", "v": 0.2},
+          {"t": "hi", "sub": "4", "v": 0.4},
+          {"t": "Ana", "sub": "4", "v": 0.4, "on": true},
+          {"t": "name?", "sub": "4", "v": 0.4}
+        ],
+        "say": "Your app keeps every message. The number above each one is its length in words. The limit is 10."
+      },
+      {
+        "name": "Count from the end",
+        "items": [
+          {"t": "rules", "sub": "2", "v": 0.15, "from": [0]},
+          {"t": "name?", "sub": "6", "v": 0.45, "from": [3]},
+          {"t": "Ana", "sub": "10", "v": 0.7, "from": [2]},
+          {"t": "hi", "sub": "14", "v": 1, "from": [1]}
+        ],
+        "say": "The rules always stay. Then we add messages, the newest first. With hi, we would have 14. That is too many."
+      },
+      {
+        "name": "Send what fits",
+        "items": [
+          {"t": "rules", "from": [0]},
+          {"t": "Ana", "from": [2], "on": true},
+          {"t": "name?", "from": [1]}
+        ],
+        "say": "So hi is left out. These three messages go to the model."
+      },
+      {
+        "name": "The model answers",
+        "items": [
+          {"t": "You are Ana", "from": [0, 1, 2], "on": true}
+        ],
+        "say": "It did not remember the name. It read the name in the text that your app sent."
+      },
+      {
+        "name": "Long-term memory",
+        "items": [
+          {"t": "database", "v": 0.6},
+          {"t": "name: Ana", "from": [0], "on": true}
+        ],
+        "say": "Important facts can be saved in a database. Next week, the app finds them and adds them to the prompt."
+      }
+    ]
+  },
   "visual": {
     "kind": "sort-bins",
     "prompt": "A user says this in a chat. Where does it go?",

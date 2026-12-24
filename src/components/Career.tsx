@@ -58,7 +58,7 @@ export function Career({ modules, projects, game, onRound, onModule, onProject, 
   const ai = skills.filter((s) => isAi(s.module.path))
   const ready = ai.filter((s) => s.level === 'Can explain it').length
   return (
-    <main className="page-scroll flex min-h-0 flex-1 flex-col gap-8 px-5 pt-[calc(env(safe-area-inset-top)+18px)] pb-8">
+    <main className="page-scroll appear flex min-h-0 flex-1 flex-col gap-8 px-5 pt-[calc(env(safe-area-inset-top)+18px)] pb-8">
       <div className="flex flex-col gap-5">
         <h1 className="text-[30px] leading-none font-extrabold tracking-[-0.02em]">On the way to AI engineer</h1>
         <PipSays mood="listen">
@@ -99,7 +99,7 @@ export function Career({ modules, projects, game, onRound, onModule, onProject, 
                   <span className="text-[17px] leading-tight font-bold">{module.name}</span>
                   <span className={`shrink-0 text-[15px] font-semibold ${level === 'Can explain it' ? 'text-trail' : 'text-soft'}`}>{level}</span>
                 </span>
-                <span className="mt-2 block h-2 overflow-hidden rounded-pill bg-lift"><span className="block h-full rounded-pill bg-trail" style={{ width: `${score * 100}%` }} /></span>
+                <span className="mt-2 block h-2 overflow-hidden rounded-pill bg-lift"><span className="grow block h-full rounded-pill bg-trail" style={{ width: `${score * 100}%` }} /></span>
                 <span className="mt-1.5 block text-[15px] text-soft">{next}</span>
               </button>
             </li>

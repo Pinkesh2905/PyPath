@@ -7,7 +7,7 @@ import type { Lesson } from '../content/schema'
  * He helps to teach: he shows the analogy, reacts to answers, asks the interview questions and stands on the trail.
  * Angles are in degrees from straight down. Plus is to the viewer's right.
  */
-export type Mood = 'stand' | 'wave' | 'show' | 'think' | 'cheer' | 'oops' | 'walk' | 'listen'
+export type Mood = 'stand' | 'wave' | 'show' | 'think' | 'cheer' | 'oops' | 'walk' | 'step' | 'listen'
 type Prop = NonNullable<Lesson['analogy']['prop']>
 
 type Pose = {
@@ -30,6 +30,8 @@ const POSES: Record<Mood, Pose> = {
   cheer: { left: [-106, -132], right: [106, 132], legs: [-32, -10, 32, 10], look: [0, -1], mouth: 'M50 43Q60 61 71 43Q60 47 50 43', brow: 3, lean: 0 },
   oops: { left: [-46, -112], right: [46, 112], legs: [-19, -12, 19, 12], look: [0, 1.5], mouth: 'M53 48Q60 44 68 48', brow: 1, lean: 4 },
   walk: { left: [28, 62], right: [-30, 8], legs: [-30, -34, 30, -4], look: [2.5, 0], mouth: smile, brow: 0, lean: 5 },
+  /** The other foot in front. Swap with `walk` to make him walk. */
+  step: { left: [-30, 8], right: [28, 62], legs: [8, -26, -6, -30], look: [2.5, 0], mouth: smile, brow: 0, lean: 5 },
   listen: { left: [-34, 34], right: [34, -34], legs: [-19, -10, 19, 10], look: [0, 0.5], mouth: 'M53 46Q60 51 68 45', brow: 1, lean: -2 },
 }
 
@@ -64,9 +66,11 @@ type Props = {
   size?: number
   /** On the painted card his arms and legs are dark, like in the original drawing. */
   onTrail?: boolean
+  /** His mouth moves. */
+  talking?: boolean
 }
 
-export function Pip({ mood = 'stand', prop, size = 96, onTrail = false }: Props) {
+export function Pip({ mood = 'stand', prop, size = 96, onTrail = false, talking = false }: Props) {
   const pose = POSES[mood]
   const limbs = onTrail ? 'var(--color-trail-ink)' : 'var(--color-soft)'
   const phones = onTrail ? 'var(--color-trail-ink)' : 'var(--color-trail)'
@@ -88,7 +92,7 @@ export function Pip({ mood = 'stand', prop, size = 96, onTrail = false }: Props)
   return (
     <svg width={size} height={(size * 172) / 130} viewBox="-5 0 130 172" aria-hidden="true" className="shrink-0 overflow-visible">
       <motion.path initial={false} animate={{ d: line(legL.end, legL.joint, hip, legR.joint, legR.end) }} transition={spring} {...stroke} />
-      {shoe(legL.end, mood === 'walk' ? 1 : -1)}
+      {shoe(legL.end, mood === 'walk' || mood === 'step' ? 1 : -1)}
       {shoe(legR.end, 1)}
       <motion.path initial={false} animate={{ d: line(hip, shoulder, [60 + pose.lean, 58]) }} transition={spring} {...stroke} strokeWidth={8} />
       <motion.path initial={false} animate={{ d: line(armL.end, armL.joint, shoulder, armR.joint, armR.end) }} transition={spring} {...stroke} />
@@ -118,7 +122,8 @@ export function Pip({ mood = 'stand', prop, size = 96, onTrail = false }: Props)
           strokeWidth="3.4"
           strokeLinecap="round"
         />
-        <path d={pose.mouth} fill={mood === 'cheer' ? 'var(--color-object-ink)' : 'none'} stroke="var(--color-object-ink)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+        {mood === 'listen' && <path d="M16 28Q11 36 16 45M8 22Q0 36 8 51M105 28Q110 36 105 45M113 22Q121 36 113 51" className="hear" fill="none" stroke={phones} strokeWidth="3" strokeLinecap="round" />}
+        {talking ? <ellipse cx="60.5" cy="48.5" rx="7" ry="5.5" className="talk" fill="var(--color-object-ink)" /> : <path d={pose.mouth} fill={mood === 'cheer' ? 'var(--color-object-ink)' : 'none'} stroke="var(--color-object-ink)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />}
       </motion.g>
       {prop && (
         <motion.g initial={{ opacity: 0, x: armR.end[0], y: armR.end[1] }} animate={{ opacity: 1, x: armR.end[0] + 6, y: armR.end[1] - 14 }} transition={spring} strokeLinecap="round" strokeLinejoin="round">

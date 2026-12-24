@@ -16,6 +16,53 @@
     "title": "Sounding right is not being right",
     "text": "A hallucination is an answer that sounds true but is false. The model predicts likely text, and likely is not always true. You cannot remove this fully. You can make it rare: give the model the facts, tell it to use only them, allow \"I don't know\", and check the answer against the source."
   },
+  "inside": {
+    "note": "A drawing with made-up chances.",
+    "floors": [
+      {
+        "name": "A simple question",
+        "items": [
+          {"t": "When"},
+          {"t": "do"},
+          {"t": "you"},
+          {"t": "close?"}
+        ],
+        "say": "A customer asks this. The model has never seen the closing time of your shop."
+      },
+      {
+        "name": "What sounds likely?",
+        "items": [
+          {"t": "at 6", "sub": "60%", "v": 0.6, "from": [0, 1, 2, 3]},
+          {"t": "at 5", "sub": "30%", "v": 0.3, "from": [0, 1, 2, 3]},
+          {"t": "don't know", "sub": "5%", "v": 0.05, "from": [0, 1, 2, 3]}
+        ],
+        "say": "The model gives chances to the next words. In its training text, many shops close at 6."
+      },
+      {
+        "name": "It sounds true",
+        "items": [
+          {"t": "We close at 6", "from": [0], "on": true}
+        ],
+        "say": "It writes this sentence with full confidence. No step here has checked if it is true. This is a hallucination."
+      },
+      {
+        "name": "Give it the source",
+        "items": [
+          {"t": "Opens at 9"},
+          {"t": "free parking"}
+        ],
+        "say": "Now we put the facts into the prompt. We say: use only these, or say that you do not know."
+      },
+      {
+        "name": "The chances move",
+        "items": [
+          {"t": "at 6", "sub": "15%", "v": 0.15, "from": [0, 1]},
+          {"t": "don't know", "sub": "80%", "v": 0.8, "from": [0, 1], "on": true}
+        ],
+        "say": "The honest answer is now the likely one. This makes hallucinations rare. It does not remove them fully."
+      }
+    ]
+  },
   "visual": {
     "kind": "sort-bins",
     "prompt": "The source says: open from 9, free parking. Is each claim supported?",

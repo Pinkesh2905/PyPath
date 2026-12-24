@@ -16,6 +16,50 @@
     "title": "Ask the right question",
     "text": "Accuracy asks: how often is the model right? When one group is rare, this can fool you. Precision asks: when the model says spam, how often is it true? Recall asks: how much of the real spam did it find? Often, when one goes up, the other goes down."
   },
+  "inside": {
+    "note": "The numbers are real. They come from this lesson's code.",
+    "floors": [
+      {
+        "name": "100 emails",
+        "items": [
+          {"t": "99 ok", "v": 0.99},
+          {"t": "1 spam", "v": 0.02, "on": true}
+        ],
+        "say": "99 emails are fine and 1 is spam. That one is the email we want to find."
+      },
+      {
+        "name": "The model guesses",
+        "items": [
+          {"t": "100 ok", "v": 1, "from": [0, 1]},
+          {"t": "0 spam", "v": 0}
+        ],
+        "say": "This lazy model says ok to every email. It never says spam."
+      },
+      {
+        "name": "Compare with the truth",
+        "items": [
+          {"t": "99 right", "v": 0.99, "from": [0]},
+          {"t": "1 missed", "v": 0.02, "from": [0], "on": true}
+        ],
+        "say": "We compare each guess with the truth. 99 guesses are right. The one spam email is missed."
+      },
+      {
+        "name": "Two scores",
+        "items": [
+          {"t": "accuracy", "sub": "0.99", "v": 0.99, "from": [0, 1]},
+          {"t": "recall", "sub": "0.0", "v": 0, "from": [1], "on": true}
+        ],
+        "say": "Accuracy: 99 of 100 are right. Recall: 0 of 1 spam emails were found."
+      },
+      {
+        "name": "Read them together",
+        "items": [
+          {"t": "not useful", "from": [0, 1], "on": true}
+        ],
+        "say": "The high accuracy hid a useless model. When something is rare, always look at recall and precision too."
+      }
+    ]
+  },
   "visual": {
     "kind": "threshold",
     "prompt": "Move the cut-off. Watch false alarms and missed spam.",

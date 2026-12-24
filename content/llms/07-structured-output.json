@@ -16,6 +16,52 @@
     "title": "Ask for data, then check it",
     "text": "Code cannot work with a friendly paragraph. So ask for JSON with a fixed shape, called a schema. Many model APIs can make the answer follow your schema. That makes the shape right. It does not make the values true. So check the values in your own code, and decide what happens when a check fails."
   },
+  "inside": {
+    "note": "A drawing with made-up chances. Not every model API works exactly like this.",
+    "floors": [
+      {
+        "name": "You send a schema",
+        "items": [
+          {"t": "name: text"},
+          {"t": "age: number"}
+        ],
+        "say": "With your question you send a schema. It says which fields the answer must have."
+      },
+      {
+        "name": "Chances for next token",
+        "items": [
+          {"t": "Sure", "sub": "60%", "v": 0.6, "from": [0, 1]},
+          {"t": "{", "sub": "30%", "v": 0.3, "from": [0, 1]},
+          {"t": "The", "sub": "10%", "v": 0.1, "from": [0, 1]}
+        ],
+        "say": "The model gives chances, as always. A friendly word would win. But then your code could not read the answer."
+      },
+      {
+        "name": "Block what breaks it",
+        "items": [
+          {"t": "Sure", "sub": "blocked", "v": 0, "from": [0]},
+          {"t": "{", "sub": "open", "v": 1, "from": [1], "on": true},
+          {"t": "The", "sub": "blocked", "v": 0, "from": [2]}
+        ],
+        "say": "Systems with strict schemas block every token that breaks the shape. Here only the bracket is left. This happens at every token."
+      },
+      {
+        "name": "The shape is right",
+        "items": [
+          {"t": "\"age\": 900", "from": [1], "on": true}
+        ],
+        "say": "The finished JSON has the right shape. But the value is not true: nobody is 900 years old."
+      },
+      {
+        "name": "Your code checks",
+        "items": [
+          {"t": "900", "sub": "ask again", "v": 1, "from": [0]},
+          {"t": "31", "sub": "fine", "v": 0.1, "on": true}
+        ],
+        "say": "So your own code checks the value. It refuses 900 and asks the model again. 31 can pass."
+      }
+    ]
+  },
   "visual": {
     "kind": "sort-bins",
     "prompt": "The form wants a name and an age. What is wrong with each answer?",

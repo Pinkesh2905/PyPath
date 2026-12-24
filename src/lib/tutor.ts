@@ -1,5 +1,6 @@
 import { registerPlugin, type PluginListenerHandle } from '@capacitor/core'
 import type { Lesson } from '../content/schema'
+import type { Card } from './cards'
 import { firstOpen, requestBody, testBody, wordsIn, type Message, type Model } from './tutor-text'
 
 /** The Android side: `TutorPlugin.java`. It keeps the key locked. The web side can never read it back. */
@@ -69,7 +70,7 @@ export async function saveKey(key: string) {
   }
 }
 
-export const askPip = (lesson: Lesson, card: number, chat: Message[], onWords: (words: string, by: string) => void) =>
+export const askPip = (lesson: Lesson, card: Card, chat: Message[], onWords: (words: string, by: string) => void) =>
   send((modelId) => requestBody(modelId, lesson, card, chat), onWords)
 
 const MODEL = 'pypath-tutor-model'

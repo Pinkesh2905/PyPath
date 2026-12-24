@@ -1,4 +1,5 @@
 import type { Lesson } from '../content/schema'
+import { exerciseOn, type Card } from './cards.ts'
 
 /** The words that go to the model, and the words that come back. No phone code here, so tests can run all of it. */
 
@@ -51,8 +52,8 @@ How you teach:
 - Stay with programming, AI and job interviews. For anything else, say kindly that you only help with these.`
 
 /** What is on the card that the learner looks at now. */
-export function cardFacts(lesson: Lesson, card: number): string {
-  const exercise = lesson.exercises[card - 4]
+export function cardFacts(lesson: Lesson, card: Card): string {
+  const exercise = lesson.exercises[exerciseOn(card)]
   if (exercise) {
     // Only what the learner can see. The right answer stays in the app, so the model cannot give it away by copying.
     const seen = [
@@ -63,10 +64,11 @@ export function cardFacts(lesson: Lesson, card: number): string {
     ]
     return seen.filter(Boolean).join('\n')
   }
-  if (card === 8) return `The learner practises this interview question: ${lesson.interview.question}\nPoints of a good answer: ${lesson.interview.points.join('; ')}`
-  if (card === 7) return `The learner reads how teams use it: ${lesson.atWork.text}`
-  if (card === 3) return 'The learner looks at the example code.'
-  if (card === 2) return `The learner uses an interactive picture: ${lesson.visual.prompt}`
+  if (card === 'interview') return `The learner practises this interview question: ${lesson.interview.question}\nPoints of a good answer: ${lesson.interview.points.join('; ')}`
+  if (card === 'work') return `The learner reads how teams use it: ${lesson.atWork.text}`
+  if (card === 'code') return 'The learner looks at the example code.'
+  if (card === 'inside' && lesson.inside) return `The learner looks at the inner steps: ${lesson.inside.floors.map((f) => `${f.name}: ${f.say}`).join(' ')}`
+  if (card === 'visual') return `The learner uses an interactive picture: ${lesson.visual.prompt}`
   return `The learner reads this comparison: ${lesson.analogy.text}`
 }
 
@@ -77,7 +79,7 @@ ${lesson.example.code}
 It prints:
 ${lesson.example.expectedOutput}`
 
-export function requestBody(modelId: string, lesson: Lesson, card: number, chat: Message[]) {
+export function requestBody(modelId: string, lesson: Lesson, card: Card, chat: Message[]) {
   const recent = chat.filter((m) => m.text.trim()).slice(-REMEMBERED)
   while (recent[0]?.role === 'assistant') recent.shift() // A chat must begin with the learner.
   return JSON.stringify({
@@ -116,6 +118,11 @@ export function wordsIn(line: string): string {
   }
 }
 
+const WORD = /\S+\s*/g
+export const wordCount = (text: string) => text.match(WORD)?.length ?? 0
+/** The first `count` words, with the spaces and new lines between them. */
+export const firstWords = (text: string, count: number) => (text.match(WORD) ?? []).slice(0, count).join('')
+
 export type Block = { kind: 'text' | 'code'; text: string }
 
 /** Splits an answer into text and code. Works while the answer is still coming, when the last ``` is missing. */
@@ -129,6 +136,7 @@ export function blocksOf(answer: string): Block[] {
             kind: 'text',
             text: part
               .replace(/\*\*(.+?)\*\*/g, '$1')
+              .replace(/\*\*(?=\S)/g, '') // Its partner has not come yet.
               .replace(/^#+\s*/gm, '')
               .replace(/^\s*[*-]\s+/gm, '• ')
               .replace(/\n{3,}/g, '\n\n')

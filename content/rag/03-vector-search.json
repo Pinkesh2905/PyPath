@@ -16,6 +16,52 @@
     "title": "Index once, search many times",
     "text": "Each chunk is embedded and saved: the vector, the text, and details like file name and owner. For a question, you embed the question and ask for the k closest chunks. Comparing with every vector is exact, but slow for millions. So databases use an index like HNSW. It is much faster, and it may miss a few."
   },
+  "inside": {
+    "note": "The maths is real and comes from this lesson's code. The small lists are made up.",
+    "floors": [
+      {
+        "name": "The question",
+        "items": [
+          {"t": "days off?", "on": true}
+        ],
+        "say": "The user writes days off. Your document says holidays. No word is the same."
+      },
+      {
+        "name": "Embed it",
+        "items": [
+          {"t": "", "bars": [1, 0], "from": [0], "on": true}
+        ],
+        "say": "The question becomes a list of numbers. It must be the same embedding model that made the lists of the chunks."
+      },
+      {
+        "name": "Compare with the store",
+        "items": [
+          {"t": "Holiday", "sub": "0.9", "v": 0.9, "from": [0], "on": true},
+          {"t": "Sick", "sub": "0.7", "v": 0.7, "from": [0]},
+          {"t": "Wifi", "sub": "0.1", "v": 0.1, "from": [0]}
+        ],
+        "say": "The database compares it with the saved lists. A higher score means a closer meaning."
+      },
+      {
+        "name": "Keep the best k",
+        "items": [
+          {"t": "Holiday", "sub": "1st", "v": 0.9, "from": [0], "on": true},
+          {"t": "Sick", "sub": "2nd", "v": 0.7, "from": [1], "on": true}
+        ],
+        "say": "Here k is 2, so the two best chunks are kept. The rest is not used."
+      },
+      {
+        "name": "Millions of chunks?",
+        "items": [
+          {"t": "start", "v": 0.2},
+          {"t": "near", "v": 0.5},
+          {"t": "nearer", "v": 0.8},
+          {"t": "found", "v": 1, "on": true}
+        ],
+        "say": "Then comparing with all is too slow. An index like HNSW jumps from neighbour to neighbour. It is fast, but may miss one."
+      }
+    ]
+  },
   "visual": {
     "kind": "meaning-map",
     "prompt": "You are the vector database. Tap a question to get the 3 closest chunks.",

@@ -16,6 +16,52 @@
     "title": "A text becomes a list of numbers",
     "text": "An embedding model turns a text into a long list of numbers. This list is called a vector. Texts with a similar meaning get vectors that point the same way. To compare two, we often use cosine similarity: near 1 means the same direction, near 0 means not related. So a computer can search by meaning."
   },
+  "inside": {
+    "note": "The maths is real and comes from this lesson's code. The three small lists are made up.",
+    "floors": [
+      {
+        "name": "Three texts",
+        "items": [
+          {"t": "refund", "on": true},
+          {"t": "money back"},
+          {"t": "password"}
+        ],
+        "say": "Which text means almost the same as refund? Letters do not help. No letter pattern says that money back is close."
+      },
+      {
+        "name": "Text becomes a list",
+        "items": [
+          {"t": "", "bars": [0.9, 0.1, 0], "from": [0], "on": true},
+          {"t": "", "bars": [0.8, 0.2, 0.1], "from": [1]},
+          {"t": "", "bars": [0, 0.2, 0.9], "from": [2]}
+        ],
+        "say": "The embedding model turns each text into a list of numbers. Similar meanings get similar lists. Look at the first two."
+      },
+      {
+        "name": "Multiply and add",
+        "items": [
+          {"t": "0.74", "sub": "money back", "v": 0.74, "from": [0, 1]},
+          {"t": "0.02", "sub": "password", "v": 0.02, "from": [0, 2]}
+        ],
+        "say": "We take the list of refund and one other list. We multiply them number by number, and add the results."
+      },
+      {
+        "name": "Divide by the lengths",
+        "items": [
+          {"t": "0.98", "sub": "money back", "v": 0.98, "from": [0]},
+          {"t": "0.02", "sub": "password", "v": 0.02, "from": [1]}
+        ],
+        "say": "Then we divide by the lengths of both lists. Now only the direction counts. This is cosine similarity."
+      },
+      {
+        "name": "The closest one wins",
+        "items": [
+          {"t": "money back", "from": [0], "on": true}
+        ],
+        "say": "0.98 is near 1, so money back is the match. This is how a computer searches by meaning."
+      }
+    ]
+  },
   "visual": {
     "kind": "meaning-map",
     "prompt": "Tap a question. See which help pages point in the same direction.",

@@ -16,6 +16,56 @@
     "title": "Every token weighs the others",
     "text": "In a transformer, each token asks: which other tokens help me here? It gives each one a weight. All the weights together make 1. Then it takes information from the important tokens. So `bank` can mean something else near `river` than near `money`. Many attention heads do this side by side."
   },
+  "inside": {
+    "note": "The softmax maths is real and comes from this lesson's code. The scores are made up.",
+    "floors": [
+      {
+        "name": "Who is \"it\"?",
+        "items": [
+          {"t": "dog"},
+          {"t": "road"},
+          {"t": "tired"},
+          {"t": "it", "on": true}
+        ],
+        "say": "The dog did not cross the road. It was tired. The word `it` must look at the other words to get a meaning."
+      },
+      {
+        "name": "Queries and keys",
+        "items": [
+          {"t": "", "sub": "key", "bars": [0.8, 0.2, 0.6], "from": [0]},
+          {"t": "", "sub": "key", "bars": [0.1, 0.9, 0.2], "from": [1]},
+          {"t": "", "sub": "key", "bars": [0.6, 0.1, 0.5], "from": [2]},
+          {"t": "", "sub": "query", "bars": [0.9, 0.1, 0.7], "from": [3], "on": true}
+        ],
+        "say": "The word `it` makes a list called a query: what do I need? The others make a key: what do I offer?"
+      },
+      {
+        "name": "Compare them",
+        "items": [
+          {"t": "3.0", "sub": "dog", "v": 1, "from": [0, 3], "on": true},
+          {"t": "1.0", "sub": "road", "v": 0.33, "from": [1, 3]},
+          {"t": "2.0", "sub": "tired", "v": 0.66, "from": [2, 3]}
+        ],
+        "say": "The query is compared with every key. A better match gives a higher score. The word dog fits best."
+      },
+      {
+        "name": "Scores become weights",
+        "items": [
+          {"t": "0.67", "sub": "dog", "v": 0.67, "from": [0], "on": true},
+          {"t": "0.09", "sub": "road", "v": 0.09, "from": [1]},
+          {"t": "0.24", "sub": "tired", "v": 0.24, "from": [2]}
+        ],
+        "say": "Softmax turns the scores into weights. Together they make 1, like slices of one cake."
+      },
+      {
+        "name": "Take what helps",
+        "items": [
+          {"t": "it", "bars": [0.8, 0.4, 0.7], "from": [0, 1, 2], "on": true}
+        ],
+        "say": "Now `it` takes information from each word, as much as its weight says. Most of it comes from dog."
+      }
+    ]
+  },
   "visual": {
     "kind": "attention",
     "prompt": "Tap a word with a border. Which other words does it look at?",

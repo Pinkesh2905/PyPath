@@ -16,6 +16,52 @@
     "title": "Small enough to find, big enough to help",
     "text": "Before search, long documents are cut into chunks. Too small: the answer is cut in two. Too big: one chunk holds many topics, so search gets weaker and you pay for noise. Overlap repeats the end of one chunk at the start of the next, so fewer answers are cut. Start with about 500 tokens. Then test."
   },
+  "inside": {
+    "note": "The cuts are real and come from this lesson's code. The small lists are made up.",
+    "floors": [
+      {
+        "name": "One long text",
+        "items": [
+          {"t": "11 words"}
+        ],
+        "say": "This text has 11 words: bring it back within thirty days and get your money back. Real documents have thousands."
+      },
+      {
+        "name": "Cut with overlap",
+        "items": [
+          {"t": "1 to 5", "from": [0]},
+          {"t": "4 to 8", "from": [0], "on": true},
+          {"t": "7 to 11", "from": [0]}
+        ],
+        "say": "Each chunk has 5 words. The next chunk goes 2 words back. So words 4 and 5 are in two chunks."
+      },
+      {
+        "name": "Each chunk gets numbers",
+        "items": [
+          {"t": "", "bars": [0.2, 0.7, 0.3], "from": [0]},
+          {"t": "", "bars": [0.9, 0.3, 0.6], "from": [1], "on": true},
+          {"t": "", "bars": [0.4, 0.2, 0.8], "from": [2]}
+        ],
+        "say": "An embedding model turns every chunk into one list of numbers. That is why one chunk should have one topic."
+      },
+      {
+        "name": "Save it all",
+        "items": [
+          {"t": "numbers", "from": [0, 1, 2]},
+          {"t": "text", "from": [0, 1, 2]},
+          {"t": "file name", "from": [0, 1, 2]}
+        ],
+        "say": "The database keeps the numbers for the search, the text for the model, and the file name for the source."
+      },
+      {
+        "name": "Later: a question",
+        "items": [
+          {"t": "thirty days", "from": [0, 1], "on": true}
+        ],
+        "say": "Someone asks: how many days do I have? Chunk 2 has the words thirty days together. The overlap saved the answer."
+      }
+    ]
+  },
   "visual": {
     "kind": "chunker",
     "prompt": "Find a size that keeps the answer whole. Then try the overlap.",

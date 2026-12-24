@@ -16,6 +16,48 @@
     "title": "One inside the other",
     "text": "AI is the biggest idea: machines doing tasks that seem to need intelligence. Machine learning is one part of AI. It learns from data. Deep learning is one part of machine learning. It uses neural networks with more than one hidden layer. Hidden layers sit between the input and the output."
   },
+  "inside": {
+    "note": "The numbers are real. They come from this lesson's code.",
+    "floors": [
+      {
+        "name": "Input",
+        "items": [
+          {"t": "1", "v": 0.1},
+          {"t": "2", "v": 0.2}
+        ],
+        "say": "Two numbers go in. In a real network, these can be the pixels of a photo."
+      },
+      {
+        "name": "Multiply by weights",
+        "items": [
+          {"t": "1 x 3", "sub": "3", "v": 0.3, "from": [0]},
+          {"t": "2 x 1", "sub": "2", "v": 0.2, "from": [1]}
+        ],
+        "say": "Each number is multiplied by a weight. A big weight means: this input is important."
+      },
+      {
+        "name": "Hidden layer 1",
+        "items": [
+          {"t": "5", "sub": "3 + 2", "v": 0.5, "from": [0, 1]}
+        ],
+        "say": "The results are added: 3 plus 2 is 5. If the sum was below zero, this layer would pass on 0."
+      },
+      {
+        "name": "Hidden layer 2",
+        "items": [
+          {"t": "10", "sub": "5 x 2", "v": 1, "from": [0]}
+        ],
+        "say": "The next layer takes 5 and multiplies it by its own weight, 2. Two hidden layers: now it is deep learning."
+      },
+      {
+        "name": "Output",
+        "items": [
+          {"t": "5.0", "sub": "10 x 0.5", "v": 0.5, "from": [0], "on": true}
+        ],
+        "say": "The last layer gives the answer. Real networks have many numbers in each layer, and they learn their weights."
+      }
+    ]
+  },
   "visual": {
     "kind": "sort-bins",
     "prompt": "Drop each one in the smallest group that fits.",

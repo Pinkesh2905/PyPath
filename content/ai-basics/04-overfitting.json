@@ -16,6 +16,52 @@
     "title": "Good on old data, bad on new data",
     "text": "Overfitting means the model fits its training data too closely. It even learns the noise. It looks great on data it has seen, but it is bad on new data. So we hide some data from it, called the test set. Good on training but bad on the test? It is overfitting."
   },
+  "inside": {
+    "note": "The numbers are real. They come from this lesson's code.",
+    "floors": [
+      {
+        "name": "Training data",
+        "items": [
+          {"t": "1 -> 2", "v": 0.2},
+          {"t": "2 -> 4", "v": 0.4},
+          {"t": "3 -> 6", "v": 0.6}
+        ],
+        "say": "Three examples go in. Each number comes with its right answer."
+      },
+      {
+        "name": "Two models learn",
+        "items": [
+          {"t": "3 notes", "sub": "by heart", "from": [0, 1, 2]},
+          {"t": "2 * x", "sub": "the rule", "from": [0, 1, 2]}
+        ],
+        "say": "One model saves the three answers, like notes. The other one finds the rule: times 2."
+      },
+      {
+        "name": "Ask an old number",
+        "items": [
+          {"t": "4", "sub": "by heart", "v": 0.4, "from": [0]},
+          {"t": "4", "sub": "the rule", "v": 0.4, "from": [1]}
+        ],
+        "say": "We ask for 2. It was in the training data. Both say 4, so both look perfect."
+      },
+      {
+        "name": "Ask a new number",
+        "items": [
+          {"t": "0", "sub": "by heart", "v": 0, "from": [0]},
+          {"t": "20", "sub": "the rule", "v": 1, "from": [1], "on": true}
+        ],
+        "say": "Now we ask for 10. The notes have nothing, so that model says 0. The rule says 20."
+      },
+      {
+        "name": "What we learn",
+        "items": [
+          {"t": "overfitting", "from": [0]},
+          {"t": "it learned", "from": [1], "on": true}
+        ],
+        "say": "Good on old data and bad on new data: that is overfitting. Only a test with new data shows it."
+      }
+    ]
+  },
   "visual": {
     "kind": "fit-curve",
     "prompt": "Make the error tiny. Then test on new points.",

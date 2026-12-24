@@ -16,6 +16,52 @@
     "title": "Say it, limit it, show it",
     "text": "A good prompt has four parts: the task, the context, the rules, and the output format. If the format matters, add a few examples. This is called few-shot prompting. With no examples, it is called zero-shot. Keep your own instructions and the text of the user clearly apart, for example with tags."
   },
+  "inside": {
+    "note": "A drawing with made-up chances. The labels come from this lesson.",
+    "floors": [
+      {
+        "name": "Only a question",
+        "items": [
+          {"t": "box is late"}
+        ],
+        "say": "You send only the message of a customer. You want one word back: delivery or refund."
+      },
+      {
+        "name": "Many ways to start",
+        "items": [
+          {"t": "Sorry", "sub": "40%", "v": 0.4, "from": [0]},
+          {"t": "Your", "sub": "35%", "v": 0.35, "from": [0]},
+          {"t": "delivery", "sub": "5%", "v": 0.05, "from": [0]}
+        ],
+        "say": "The model asks itself: what text comes next? A friendly letter is more likely than your label."
+      },
+      {
+        "name": "Add the other parts",
+        "items": [
+          {"t": "rules", "on": true},
+          {"t": "examples", "on": true},
+          {"t": "box is late"}
+        ],
+        "say": "Now you add clear rules and two examples. Your code joins everything into one long text."
+      },
+      {
+        "name": "The chances move",
+        "items": [
+          {"t": "delivery", "sub": "95%", "v": 0.95, "from": [0, 1, 2], "on": true},
+          {"t": "refund", "sub": "4%", "v": 0.04, "from": [0, 1, 2]},
+          {"t": "Sorry", "sub": "1%", "v": 0.01, "from": [0, 1, 2]}
+        ],
+        "say": "The examples end with a label, again and again. So a label is now the most likely next token."
+      },
+      {
+        "name": "A clean answer",
+        "items": [
+          {"t": "delivery", "from": [0], "on": true}
+        ],
+        "say": "The model did not get smarter, and its weights did not change. Only the text before the answer changed."
+      }
+    ]
+  },
   "visual": {
     "kind": "sort-bins",
     "prompt": "Which part of a prompt is each sentence?",

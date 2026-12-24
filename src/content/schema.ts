@@ -339,6 +339,42 @@ export const exerciseSchema = z.discriminatedUnion('type', [
   multipleChoice,
 ])
 
+/* ---------- "Look inside": the backend in 3D ---------- */
+
+/** A tower. Each floor is one real step inside the system, from the input at the bottom to the answer at the top. */
+export const insideSchema = z.strictObject({
+  /** Says openly which numbers are real and which are made up. */
+  note: text(22),
+  floors: z
+    .array(
+      z.strictObject({
+        name: text(5),
+        items: z
+          .array(
+            z.strictObject({
+              /** On the block. May be empty when `bars` say it all. */
+              t: z.string().max(14),
+              /** Small text above the block. */
+              sub: z.string().min(1).max(10).optional(),
+              /** Height of the block, 0 to 1. */
+              v: z.number().min(0).max(1).optional(),
+              /** A list of numbers, drawn as small bars. */
+              bars: z.array(z.number().min(0).max(1)).min(2).max(5).optional(),
+              /** Positions of the blocks on the floor below that this one is made from. */
+              from: z.array(z.int().min(0)).min(1).optional(),
+              /** The one to look at. */
+              on: z.boolean().optional(),
+            }),
+          )
+          .min(1)
+          .max(6),
+        say: text(32),
+      }),
+    )
+    .min(4)
+    .max(6),
+})
+
 /* ---------- The lesson ---------- */
 
 export const lessonSchema = z.strictObject({
@@ -358,6 +394,8 @@ export const lessonSchema = z.strictObject({
     prop: z.enum(['book', 'phone', 'box', 'map', 'scissors', 'letter', 'key', 'tool', 'lens', 'dice']).optional(),
   }),
   idea: z.strictObject({ title: text(12), text: text(60) }),
+  /** Every AI lesson has it. */
+  inside: insideSchema.optional(),
   visual: visualSchema,
   example: z.strictObject({
     title: text(10),

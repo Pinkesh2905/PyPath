@@ -16,6 +16,53 @@
     "title": "A test for fuzzy answers",
     "text": "An eval is a set of real questions, plus a way to score the answers. Run it before and after every change: a new prompt, a new model, new documents. Use normal code to score when you can. For open answers, a second model can be the judge, with clear rules. Sometimes compare the judge with real people."
   },
+  "inside": {
+    "note": "The numbers are real. They come from this lesson's code.",
+    "floors": [
+      {
+        "name": "Real questions",
+        "items": [
+          {"t": "box?", "sub": "delivery"},
+          {"t": "money back", "sub": "refund"},
+          {"t": "broken", "sub": "refund"}
+        ],
+        "say": "Three real messages. Above each one stands the label we want to get."
+      },
+      {
+        "name": "The model answers",
+        "items": [
+          {"t": "delivery", "from": [0]},
+          {"t": "refund", "from": [1]},
+          {"t": "delivery", "from": [2]}
+        ],
+        "say": "We send all three messages to the model and save its answers."
+      },
+      {
+        "name": "Code compares",
+        "items": [
+          {"t": "ok", "v": 1, "from": [0]},
+          {"t": "ok", "v": 1, "from": [1]},
+          {"t": "wrong", "v": 0.1, "from": [2], "on": true}
+        ],
+        "say": "Normal code compares each answer with the label we wanted. The third one is wrong."
+      },
+      {
+        "name": "One score",
+        "items": [
+          {"t": "2 of 3", "v": 0.67, "from": [0, 1, 2], "on": true}
+        ],
+        "say": "Now you have a number, not a feeling. Write it down before you change anything."
+      },
+      {
+        "name": "Change and run again",
+        "items": [
+          {"t": "old: 2 of 3", "v": 0.67, "from": [0]},
+          {"t": "new: ?", "v": 0.5, "on": true}
+        ],
+        "say": "Change the prompt or the model. Run the same questions again. The score shows if the change helped."
+      }
+    ]
+  },
   "visual": {
     "kind": "sort-bins",
     "prompt": "Which check fits best?",

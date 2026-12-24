@@ -35,6 +35,7 @@ export class TutorWeb extends WebPlugin implements TutorPlugin {
     if (body.includes('no ultra') && body.includes('ultra-550b')) throw Object.assign(new Error('Closed'), { code: 'NO_MODEL' })
     const problem = /problem:([A-Z_]+)/.exec(body)?.[1] // Type "problem:LIMIT" to see that message.
     if (problem) throw Object.assign(new Error(problem), { code: problem })
+    await new Promise((r) => setTimeout(r, 1500)) // A real model also needs a moment.
     for (const piece of SAMPLE.match(/\S+\s*/g)!) {
       if (this.stopped.has(id)) return
       await new Promise((r) => setTimeout(r, 25))

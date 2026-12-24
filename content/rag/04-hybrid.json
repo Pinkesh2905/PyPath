@@ -16,6 +16,54 @@
     "title": "Join two lists into one",
     "text": "Vector search finds the same meaning in other words. But it can miss exact things: an error code, a name, a product number. Keyword search, often BM25, is good at those. Hybrid search runs both. Rank fusion (RRF) joins the lists: each list gives a document 1 / (60 + its rank) points. Good in both lists wins."
   },
+  "inside": {
+    "note": "The points are real and come from this lesson's code.",
+    "floors": [
+      {
+        "name": "One question",
+        "items": [
+          {"t": "card error E42", "on": true}
+        ],
+        "say": "This question has a meaning, and also an exact code: E42."
+      },
+      {
+        "name": "Two searches run",
+        "items": [
+          {"t": "keyword", "sub": "BM25", "from": [0]},
+          {"t": "vector", "sub": "meaning", "from": [0]}
+        ],
+        "say": "Keyword search looks for the exact code. Vector search looks for the same meaning. They run side by side."
+      },
+      {
+        "name": "Two lists of places",
+        "items": [
+          {"t": "E42", "sub": "1st 2nd", "from": [0, 1]},
+          {"t": "Card", "sub": "3rd 1st", "from": [0, 1]},
+          {"t": "Vers. 3", "sub": "2nd", "from": [0]},
+          {"t": "Bank", "sub": "3rd", "from": [1]}
+        ],
+        "say": "Each search makes its own list. E42 and Card are in both lists. The other two are in only one."
+      },
+      {
+        "name": "Places become points",
+        "items": [
+          {"t": "E42", "sub": "0.0325", "v": 1, "from": [0], "on": true},
+          {"t": "Card", "sub": "0.0323", "v": 0.99, "from": [1]},
+          {"t": "V. 3", "sub": "0.0161", "v": 0.5, "from": [2]},
+          {"t": "Bank", "sub": "0.0159", "v": 0.49, "from": [3]}
+        ],
+        "say": "Each list gives 1 / (60 + place) points. The points of both lists are added."
+      },
+      {
+        "name": "One final list",
+        "items": [
+          {"t": "E42 fix", "from": [0], "on": true},
+          {"t": "Card help", "from": [1], "on": true}
+        ],
+        "say": "A page that is good in both lists wins. These best pages go to the model."
+      }
+    ]
+  },
   "visual": {
     "kind": "rank-fusion",
     "prompt": "Switch the search. Which one finds all three useful pages?",

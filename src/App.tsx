@@ -154,7 +154,9 @@ export function App() {
           Your progress could not be read or saved. Restart PyPath. Do not uninstall it.
         </p>
       )}
-      <SafetyNet onLeave={back}>{screen(game)}</SafetyNet>
+      <SafetyNet onLeave={back}>
+        <div key={view.kind === 'play' ? `play-${view.visit}` : view.kind} className={`h-full ${view.kind === 'tab' ? 'step-back' : 'step-in'}`}>{screen(game)}</div>
+      </SafetyNet>
     </MotionConfig>
   )
 }

@@ -16,6 +16,72 @@
     "title": "Guess, add, repeat",
     "text": "A large language model (LLM) reads the text so far. It gives a chance to every possible next token. A token is a word or a piece of a word. One token is picked and added to the text. Then the model reads the longer text and guesses again. That is how it writes a whole answer."
   },
+  "inside": {
+    "note": "A small drawing with made-up numbers. Real models use lists with hundreds or thousands of numbers.",
+    "floors": [
+      {
+        "name": "Your text",
+        "items": [
+          {"t": "The"},
+          {"t": "cat"},
+          {"t": "sat"},
+          {"t": "on"},
+          {"t": "the"}
+        ],
+        "say": "You type a text. Here each word is one token. Long or rare words are often cut into pieces."
+      },
+      {
+        "name": "Words become numbers",
+        "items": [
+          {"t": "12", "from": [0]},
+          {"t": "87", "from": [1]},
+          {"t": "40", "from": [2]},
+          {"t": "9", "from": [3]},
+          {"t": "31", "from": [4]}
+        ],
+        "say": "The model cannot read letters. The tokenizer gives each token its number from a big list, the vocabulary."
+      },
+      {
+        "name": "Numbers become meaning",
+        "items": [
+          {"t": "", "bars": [0.3, 0.1, 0.2], "from": [0]},
+          {"t": "", "bars": [0.9, 0.3, 0.6], "from": [1]},
+          {"t": "", "bars": [0.2, 0.8, 0.5], "from": [2]},
+          {"t": "", "bars": [0.4, 0.2, 0.9], "from": [3]},
+          {"t": "", "bars": [0.3, 0.2, 0.2], "from": [4]}
+        ],
+        "say": "Each token number is swapped for a long list of numbers. This list is a first idea of its meaning."
+      },
+      {
+        "name": "Layers mix them",
+        "items": [
+          {"t": "", "bars": [0.3, 0.2, 0.2], "from": [0]},
+          {"t": "", "bars": [0.8, 0.5, 0.6], "from": [0, 1]},
+          {"t": "", "bars": [0.5, 0.8, 0.7], "from": [0, 1, 2]},
+          {"t": "", "bars": [0.6, 0.6, 0.9], "from": [0, 1, 2, 3]},
+          {"t": "", "bars": [0.9, 0.7, 1], "from": [0, 1, 2, 3, 4], "on": true}
+        ],
+        "say": "In every layer, each token takes information from the tokens before it. Now the last list knows about the whole text."
+      },
+      {
+        "name": "A chance for each token",
+        "items": [
+          {"t": "mat", "sub": "60%", "v": 0.6, "from": [4], "on": true},
+          {"t": "floor", "sub": "25%", "v": 0.25, "from": [4]},
+          {"t": "sofa", "sub": "10%", "v": 0.1, "from": [4]},
+          {"t": "moon", "sub": "5%", "v": 0.05, "from": [4]}
+        ],
+        "say": "The last list becomes a chance for every token in the vocabulary. You see only four of them here."
+      },
+      {
+        "name": "Pick, add, repeat",
+        "items": [
+          {"t": "mat", "from": [0], "on": true}
+        ],
+        "say": "One token is picked and added to your text. Then everything runs again with the longer text."
+      }
+    ]
+  },
   "visual": {
     "kind": "next-token",
     "prompt": "You are the model. Pick the next token, until the sentence is done.",

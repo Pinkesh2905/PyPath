@@ -16,6 +16,50 @@
     "title": "Find, add, answer",
     "text": "RAG means retrieval-augmented generation. First, the app searches your documents for parts that fit the question. Then it puts these parts into the prompt. Then the model answers from them. The model itself does not change. So you can update a document at any time, and show the user where the answer came from."
   },
+  "inside": {
+    "note": "The search scores are real and come from this lesson's code.",
+    "floors": [
+      {
+        "name": "The question",
+        "items": [
+          {"t": "holidays?", "on": true}
+        ],
+        "say": "A user asks: How many holidays do staff get? The model has never read your company rules."
+      },
+      {
+        "name": "Search the documents",
+        "items": [
+          {"t": "holidays", "sub": "3", "v": 1, "from": [0], "on": true},
+          {"t": "office", "sub": "0", "v": 0, "from": [0]},
+          {"t": "lunch", "sub": "0", "v": 0, "from": [0]}
+        ],
+        "say": "Your app compares the question with each document. The first one shares 3 words. The others share none."
+      },
+      {
+        "name": "Build the prompt",
+        "items": [
+          {"t": "found text", "from": [0], "on": true},
+          {"t": "question"}
+        ],
+        "say": "The app puts the found text and the question into one prompt. The other documents stay out."
+      },
+      {
+        "name": "The model reads",
+        "items": [
+          {"t": "LLM", "v": 0.8, "from": [0, 1]}
+        ],
+        "say": "The model reads this prompt. Its weights did not change. The fact is only in the text in front of it."
+      },
+      {
+        "name": "Answer with source",
+        "items": [
+          {"t": "25 days", "from": [0], "on": true},
+          {"t": "source", "from": [0]}
+        ],
+        "say": "The answer comes from your document. So you can show the page, and the user can check it."
+      }
+    ]
+  },
   "visual": {
     "kind": "journey",
     "prompt": "Follow one question through the system. What travels at each stop?",

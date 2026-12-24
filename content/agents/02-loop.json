@@ -16,6 +16,50 @@
     "title": "An LLM in a loop with tools",
     "text": "An agent decides on a step, your code runs the tool, and the result goes back to the model. This repeats until the job is done. The model chooses the way, so an agent is flexible. But it is also slower, costs more, and small mistakes can grow. So always set a limit on the number of steps."
   },
+  "inside": {
+    "note": "The steps come from this lesson's code.",
+    "floors": [
+      {
+        "name": "The goal",
+        "items": [
+          {"t": "warmest city?", "on": true}
+        ],
+        "say": "The task: is it warmer in Oslo or in Rome? One call is not enough. The agent needs steps."
+      },
+      {
+        "name": "Step 1: think and act",
+        "items": [
+          {"t": "look: Oslo", "from": [0]},
+          {"t": "18", "v": 0.75, "from": [0], "on": true}
+        ],
+        "say": "The model picks the first step: look at Oslo. Your code runs the tool and gets 18."
+      },
+      {
+        "name": "Step 2: look and repeat",
+        "items": [
+          {"t": "18", "sub": "Oslo", "v": 0.75, "from": [1]},
+          {"t": "look: Rome", "from": [0, 1]},
+          {"t": "24", "v": 1, "on": true}
+        ],
+        "say": "The model reads its notes. Rome is still missing, so it asks for Rome. The tool says 24."
+      },
+      {
+        "name": "The notes are full",
+        "items": [
+          {"t": "Oslo 18", "v": 0.75, "from": [0]},
+          {"t": "Rome 24", "v": 1, "from": [2], "on": true}
+        ],
+        "say": "Both results are in the notes. The notes go back to the model at every step."
+      },
+      {
+        "name": "Step 3: done",
+        "items": [
+          {"t": "Rome", "from": [0, 1], "on": true}
+        ],
+        "say": "The model sees that nothing is missing. It answers and the loop ends. A limit of 5 steps would stop it anyway."
+      }
+    ]
+  },
   "visual": {
     "kind": "journey",
     "prompt": "Be the agent. Step through the loop until the task is done.",
